@@ -1,0 +1,3344 @@
+<!DOCTYPE html>
+  <!-- Eagle Scream Audio -->
+  <audio id="eagleScream" src="sounds/eagle_scream.mp3" preload="auto"></audio>
+
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🧬 المحاكي التفاعلي ثلاثي الأبعاد للأحياء 🌿</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(-45deg, #0f0c29, #1a1a40, #0f0c29);
+      background-size: 400% 400%;
+      animation: gradientBG 15s ease infinite;
+      color: white;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: all 0.5s ease;
+    }
+
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 1rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 2rem;
+      animation: fadeInDown 1s ease;
+      padding: 0 1rem;
+    }
+
+    @keyframes fadeInDown {
+      0% { opacity: 0; transform: translateY(-30px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      background: linear-gradient(to right, #00ffc3, #ff00ff, #00e1ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 25px rgba(0, 255, 195, 0.7);
+      margin-bottom: 1rem;
+      letter-spacing: 1px;
+    }
+
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 2rem;
+      }
+    }
+
+    .subtitle {
+      font-size: 1.2rem;
+      color: #ddd;
+      max-width: 800px;
+      margin: 0 auto;
+      line-height: 1.6;
+      text-shadow: 0 0 12px rgba(0, 0, 0, 0.6);
+    }
+
+    @media (max-width: 768px) {
+      .subtitle {
+        font-size: 1rem;
+      }
+    }
+
+    .main-menu {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1.5rem;
+      margin: 2rem 0;
+    }
+
+    @media (max-width: 768px) {
+      .main-menu {
+        gap: 1rem;
+      }
+    }
+
+    .category-button {
+      width: 100%;
+      max-width: 300px;
+      height: 70px;
+      background: linear-gradient(135deg, rgba(255, 0, 255, 0.85), rgba(0, 225, 255, 0.85));
+      border: none;
+      border-radius: 15px;
+      color: white;
+      font-size: 1.3rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 0 20px rgba(0, 255, 195, 0.6);
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .category-button:hover {
+      transform: translateY(-5px) scale(1.03);
+      box-shadow: 0 10px 30px rgba(0, 255, 195, 0.9);
+    }
+
+    .category-button .icon {
+      font-size: 1.8rem;
+      z-index: 2;
+      filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.7));
+    }
+
+    .devices-container {
+      display: none;
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 20px;
+      padding: 1.5rem;
+      box-shadow: 0 0 30px rgba(0, 255, 195, 0.4);
+      animation: slideInUp 0.8s ease;
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(0, 255, 195, 0.2);
+      margin-top: 1rem;
+    }
+
+    @keyframes slideInUp {
+      0% { opacity: 0; transform: translateY(100px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-title {
+      font-size: 1.8rem;
+      text-align: center;
+      margin-bottom: 1.5rem;
+      color: #00ffc3;
+      text-shadow: 0 0 12px rgba(0, 255, 195, 0.6);
+      padding-bottom: 10px;
+      border-bottom: 2px solid #ff00ff;
+    }
+
+    @media (max-width: 768px) {
+      .section-title {
+        font-size: 1.5rem;
+      }
+    }
+
+    .devices-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.2rem;
+    }
+
+    @media (max-width: 480px) {
+      .devices-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .device-button {
+      width: 100%;
+      height: 100px;
+      background: linear-gradient(135deg, rgba(255, 0, 255, 0.75), rgba(0, 225, 255, 0.75));
+      border: none;
+      border-radius: 15px;
+      color: white;
+      font-size: 1.2rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 5px 20px rgba(0, 255, 195, 0.5);
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+      padding: 0 15px;
+      text-align: center;
+    }
+
+    .device-button:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 25px rgba(0, 255, 195, 0.8);
+    }
+
+    .device-button .icon {
+      font-size: 1.8rem;
+      z-index: 2;
+      filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.7));
+    }
+
+    .back-button {
+      display: block;
+      margin: 2rem auto 0;
+      padding: 0.8rem 2rem;
+      background: linear-gradient(135deg, #ff00ff, #00e1ff);
+      border: none;
+      border-radius: 30px;
+      color: white;
+      font-size: 1.2rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 0 20px rgba(0, 255, 195, 0.6);
+      transition: all 0.3s ease;
+    }
+
+    .back-button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 25px rgba(0, 255, 195, 0.9);
+    }
+
+    /* شاشة المحاكي */
+    .simulator-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100vh;
+      background: #000;
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      animation: fadeIn 0.8s ease;
+      overflow: hidden;
+    }
+
+    @keyframes fadeIn {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+
+    .model-container {
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    #three-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      outline: none;
+    }
+
+    /* تصميم التحكم في المحاكي - الجانب الأيمن */
+    .right-controls-column {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      z-index: 10;
+      background: rgba(0, 0, 0, 0.6);
+      border-radius: 30px;
+      padding: 12px;
+      border: 1px solid rgba(0, 255, 195, 0.3);
+      box-shadow: 0 0 20px rgba(0, 255, 195, 0.4);
+    }
+    
+    @media (max-width: 768px) {
+      .right-controls-column {
+        gap: 0.6rem;
+        padding: 8px;
+        top: 10px;
+        right: 10px;
+      }
+    }
+    
+    .control-btn {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.75);
+      border: 2px solid #00ffc3;
+      color: white;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 0 15px rgba(0, 255, 195, 0.5);
+    }
+
+    @media (max-width: 768px) {
+      .control-btn {
+        width: 42px;
+        height: 42px;
+        font-size: 1rem;
+      }
+    }
+
+    .control-btn:hover {
+      background: #00ffc3;
+      color: #0f0c29;
+      transform: scale(1.1);
+    }
+    
+    .info-btn {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.75);
+      border: 2px solid #00e1ff;
+      color: white;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 0 15px rgba(0, 225, 255, 0.5);
+    }
+    
+    @media (max-width: 768px) {
+      .info-btn {
+        width: 42px;
+        height: 42px;
+        font-size: 1rem;
+      }
+    }
+    
+    .info-btn:hover {
+      background: #00e1ff;
+      color: #0f0c29;
+      transform: scale(1.1);
+    }
+    
+    .simulator-back {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.75);
+      border: 2px solid #ff00ff;
+      color: white;
+      font-size: 1.5rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 0 15px rgba(255, 0, 255, 0.5);
+    }
+
+    @media (max-width: 768px) {
+      .simulator-back {
+        width: 42px;
+        height: 42px;
+        font-size: 1.3rem;
+      }
+    }
+
+    .simulator-back:hover {
+      background: #ff00ff;
+      transform: scale(1.1);
+    }
+
+    /* زر تفكيك الجهاز على اليسار */
+    .exploded-view {
+      position: relative;
+      background: rgba(0, 0, 0, 0.75);
+      border: 2px solid #ff00ff;
+      color: white;
+      padding: 0.8rem 1.5rem;
+      border-radius: 30px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      z-index: 10;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 0 15px rgba(255, 0, 255, 0.5);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      width: 100%;
+      justify-content: center;
+    }
+
+    @media (max-width: 768px) {
+      .exploded-view {
+        padding: 0.6rem 1.2rem;
+        font-size: 1rem;
+      }
+    }
+
+    .exploded-view:hover {
+      background: #ff00ff;
+      transform: scale(1.05);
+    }
+
+    /* رسالة الشرح */
+    .intro-modal {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: linear-gradient(145deg, rgba(15, 12, 41, 0.95), rgba(30, 26, 71, 0.95));
+      border: 3px solid #00ffc3;
+      border-radius: 20px;
+      padding: 1.5rem;
+      max-width: 90%;
+      width: 500px;
+      z-index: 200;
+      box-shadow: 0 0 40px rgba(0, 255, 195, 0.8);
+      display: none;
+      animation: modalAppear 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      backdrop-filter: blur(10px);
+    }
+
+    @keyframes modalAppear {
+      0% { opacity: 0; transform: translate(-50%, -40%) scale(0.9); }
+      100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
+
+    .modal-title {
+      font-size: 1.8rem;
+      color: #00ffc3;
+      text-align: center;
+      margin-bottom: 1.5rem;
+      text-shadow: 0 0 12px rgba(0, 255, 195, 0.7);
+    }
+
+    .modal-description {
+      font-size: 1.1rem;
+      line-height: 1.7;
+      color: #eee;
+      margin-bottom: 2rem;
+      text-align: center;
+      padding: 0 1rem;
+    }
+
+    .modal-ok {
+      display: block;
+      margin: 0 auto;
+      padding: 0.8rem 3rem;
+      background: linear-gradient(135deg, #ff00ff, #00e1ff);
+      border: none;
+      border-radius: 30px;
+      color: white;
+      font-size: 1.2rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 0 20px rgba(0, 255, 195, 0.6);
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .modal-ok:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 25px rgba(0, 255, 195, 0.9);
+    }
+
+    .footer {
+      text-align: center;
+      color: #aaa;
+      font-size: 1rem;
+      padding: 1.5rem 0;
+      margin-top: 1rem;
+      border-top: 1px solid rgba(0, 255, 195, 0.25);
+      text-shadow: 0 0 8px rgba(0, 0, 0, 0.5);
+    }
+
+    .footer span {
+      color: #ff00ff;
+      font-weight: bold;
+      font-size: 1.1rem;
+    }
+    
+    /* أزرار المكونات بعد التفكيك */
+    .components-container {
+      position: absolute;
+      top: 70px;
+      left: 15px;
+      display: none;
+      flex-direction: column;
+      gap: 0.6rem;
+      z-index: 10;
+      padding: 0;
+      background: rgba(0, 0, 0, 0.7);
+      border-radius: 12px;
+      padding: 10px;
+      box-shadow: 0 0 25px rgba(0, 255, 195, 0.4);
+      max-height: 70vh;
+      overflow-y: auto;
+      max-width: 250px;
+      border: 1px solid rgba(0, 255, 195, 0.3);
+      animation: slideInLeft 0.4s ease;
+    }
+    
+    @keyframes slideInLeft {
+      0% { opacity: 0; transform: translateX(-20px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+    
+    @media (max-width: 768px) {
+      .components-container {
+        top: auto;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        max-width: 90%;
+        width: 300px;
+        max-height: 150px;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+    }
+    
+    .component-button {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.85);
+      border: 2px solid #00ffc3;
+      color: white;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 12px rgba(0, 255, 195, 0.5);
+      text-align: center;
+      padding: 0;
+    }
+    
+    @media (max-width: 768px) {
+      .component-button {
+        width: 50px;
+        height: 50px;
+        font-size: 0.9rem;
+      }
+    }
+    
+    .component-button:hover {
+      background: #00ffc3;
+      color: #0f0c29;
+      transform: translateY(-3px);
+    }
+    
+    .component-button .icon {
+      font-size: 1.4rem;
+    }
+    
+    @media (max-width: 768px) {
+      .component-button .icon {
+        font-size: 1.1rem;
+      }
+    }
+    
+    /* زر الوضع الليلي */
+    .night-mode-btn {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.75);
+      border: 2px solid #f0f0f0;
+      color: white;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 0 15px rgba(240, 240, 240, 0.5);
+      position: absolute;
+      bottom: 15px;
+      right: 15px;
+      z-index: 10;
+    }
+    
+    @media (max-width: 768px) {
+      .night-mode-btn {
+        width: 42px;
+        height: 42px;
+        font-size: 1rem;
+      }
+    }
+    
+    .night-mode-btn:hover {
+      background: #f0f0f0;
+      color: #0f0c29;
+      transform: scale(1.1);
+    }
+    
+    /* زر مشاركة تيليجرام */
+    .telegram-btn {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.75);
+      border: 2px solid #0088cc;
+      color: white;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 0 15px rgba(0, 136, 204, 0.5);
+      position: absolute;
+      bottom: 80px;
+      right: 15px;
+      z-index: 10;
+    }
+    
+    @media (max-width: 768px) {
+      .telegram-btn {
+        width: 42px;
+        height: 42px;
+        font-size: 1rem;
+        bottom: 70px;
+      }
+    }
+    
+    .telegram-btn:hover {
+      background: #0088cc;
+      transform: scale(1.1);
+    }
+    
+    /* تسليط الضوء على العضو المحدد */
+    .highlighted {
+      animation: pulse 1.5s infinite;
+      filter: brightness(1.5) drop-shadow(0 0 10px #ff00ff);
+    }
+    
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(255, 0, 195, 0.7); }
+      70% { box-shadow: 0 0 0 15px rgba(255, 0, 195, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 0, 195, 0); }
+    }
+    
+    /* مؤشر التحميل */
+    .loader {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 60px;
+      height: 60px;
+      border: 8px solid rgba(255, 255, 255, 0.1);
+      border-top: 8px solid #00ffc3;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      z-index: 10;
+      display: none;
+    }
+    
+    @keyframes spin {
+      0% { transform: translate(-50%, -50%) rotate(0deg); }
+      100% { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+    
+    /* رسالة التحميل */
+    .loading-text {
+      position: absolute;
+      top: calc(50% + 50px);
+      left: 50%;
+      transform: translateX(-50%);
+      color: #00ffc3;
+      font-size: 1.2rem;
+      text-shadow: 0 0 10px rgba(0, 255, 195, 0.7);
+      z-index: 10;
+      display: none;
+    }
+    
+    /* شريط التقدم */
+    .progress-bar {
+      position: absolute;
+      top: calc(50% + 80px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: 200px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+      overflow: hidden;
+      display: none;
+      z-index: 10;
+    }
+    
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(to right, #00ffc3, #ff00ff);
+      transition: width 0.3s ease;
+    }
+    
+    /* أزرار الصوت */
+    .sound-btn {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.75);
+      border: 2px solid #ff9900;
+      color: white;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 0 15px rgba(255, 153, 0, 0.5);
+      position: absolute;
+      bottom: 145px;
+      right: 15px;
+      z-index: 10;
+    }
+    
+    @media (max-width: 768px) {
+      .sound-btn {
+        width: 42px;
+        height: 42px;
+        font-size: 1rem;
+        bottom: 125px;
+      }
+    }
+    
+    .sound-btn:hover {
+      background: #ff9900;
+      transform: scale(1.1);
+    }
+    
+    /* اختبار تفاعلي */
+    .quiz-container {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(15, 12, 41, 0.95);
+      border: 3px solid #ff00ff;
+      border-radius: 20px;
+      padding: 1.5rem;
+      width: 90%;
+      max-width: 500px;
+      z-index: 300;
+      display: none;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 0 40px rgba(255, 0, 255, 0.8);
+    }
+    
+    .quiz-title {
+      font-size: 1.5rem;
+      color: #ff00ff;
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+    
+    .quiz-question {
+      font-size: 1.2rem;
+      margin-bottom: 1.5rem;
+      text-align: center;
+    }
+    
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      margin-bottom: 1.5rem;
+    }
+    
+    .quiz-option {
+      background: rgba(0, 0, 0, 0.5);
+      border: 2px solid #00e1ff;
+      border-radius: 10px;
+      padding: 0.8rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .quiz-option:hover {
+      background: rgba(0, 225, 255, 0.3);
+    }
+    
+    .quiz-option.correct {
+      background: rgba(0, 255, 0, 0.3);
+      border-color: #00ff00;
+    }
+    
+    .quiz-option.incorrect {
+      background: rgba(255, 0, 0, 0.3);
+      border-color: #ff0000;
+    }
+    
+    .quiz-next {
+      display: block;
+      margin: 0 auto;
+      padding: 0.6rem 2rem;
+      background: linear-gradient(135deg, #ff00ff, #00e1ff);
+      border: none;
+      border-radius: 30px;
+      color: white;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    
+    /* زر الاختبار */
+    .quiz-btn {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.75);
+      border: 2px solid #ff55ff;
+      color: white;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 0 15px rgba(255, 85, 255, 0.5);
+      position: absolute;
+      bottom: 210px;
+      right: 15px;
+      z-index: 10;
+    }
+    
+    @media (max-width: 768px) {
+      .quiz-btn {
+        width: 42px;
+        height: 42px;
+        font-size: 1rem;
+        bottom: 180px;
+      }
+    }
+    
+    .quiz-btn:hover {
+      background: #ff55ff;
+      transform: scale(1.1);
+    }
+    
+    /* زر تغيير اللغة */
+    .lang-btn {
+      position: relative;
+      background: rgba(0, 0, 0, 0.75);
+      border: 2px solid #ff9900;
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 30px;
+      font-size: 1rem;
+      cursor: pointer;
+      z-index: 10;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 0 15px rgba(255, 153, 0, 0.5);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      justify-content: center;
+      width: 100%;
+      margin-bottom: 10px;
+    }
+    
+    @media (max-width: 768px) {
+      .lang-btn {
+        padding: 0.4rem 0.8rem;
+        font-size: 0.9rem;
+      }
+    }
+    
+    .lang-btn:hover {
+      background: #ff9900;
+      transform: scale(1.05);
+    }
+    
+    /* نتائج المستخدم */
+    .user-stats {
+      position: relative;
+      background: rgba(0, 0, 0, 0.75);
+      border: 2px solid #00e1ff;
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 30px;
+      font-size: 1rem;
+      z-index: 10;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+    }
+    
+    /* زر الواقع المعزز */
+    .ar-btn {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.75);
+      border: 2px solid #ff5500;
+      color: white;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 0 15px rgba(255, 85, 0, 0.5);
+      position: absolute;
+      bottom: 275px;
+      right: 15px;
+      z-index: 10;
+    }
+    
+    @media (max-width: 768px) {
+      .ar-btn {
+        width: 42px;
+        height: 42px;
+        font-size: 1rem;
+        bottom: 230px;
+      }
+    }
+    
+    .ar-btn:hover {
+      background: #ff5500;
+      transform: scale(1.1);
+    }
+    
+    /* وضع الليلي */
+    .night-mode {
+      background: linear-gradient(-45deg, #05051f, #0a0a2a, #05051f) !important;
+      color: #e0e0e0 !important;
+    }
+    
+    .night-mode .devices-container,
+    .night-mode .intro-modal,
+    .night-mode .quiz-container {
+      background: rgba(5, 5, 31, 0.9) !important;
+    }
+    
+    .night-mode .category-button,
+    .night-mode .device-button,
+    .night-mode .back-button,
+    .night-mode .control-btn,
+    .night-mode .exploded-view,
+    .night-mode .component-button,
+    .night-mode .quiz-option {
+      filter: brightness(0.8);
+    }
+    
+    .night-mode .subtitle,
+    .night-mode .modal-description {
+      color: #e0e0e0;
+    }
+    
+    /* تأثيرات الواقع المعزز */
+    .ar-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.9);
+      z-index: 1000;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      text-align: center;
+      padding: 20px;
+    }
+    
+    .ar-instructions {
+      font-size: 1.5rem;
+      margin-bottom: 2rem;
+      max-width: 600px;
+      line-height: 1.6;
+    }
+    
+    .ar-qr {
+      width: 200px;
+      height: 200px;
+      background: #fff;
+      margin: 1rem 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 5rem;
+    }
+    
+    .ar-close {
+      margin-top: 2rem;
+      padding: 0.8rem 2rem;
+      background: linear-gradient(135deg, #ff00ff, #00e1ff);
+      border: none;
+      border-radius: 30px;
+      color: white;
+      font-size: 1.2rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    
+    /* تأثيرات الصوت */
+    .sound-wave {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 5;
+      display: none;
+    }
+    
+    .wave {
+      position: absolute;
+      border-radius: 50%;
+      border: 2px solid rgba(0, 255, 195, 0.5);
+      animation: soundWave 1.5s ease-out;
+    }
+    
+    @keyframes soundWave {
+      0% { transform: scale(0); opacity: 1; }
+      100% { transform: scale(3); opacity: 0; }
+    }
+    
+    /* رسالة النتيجة */
+    .result-container {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(15, 12, 41, 0.95);
+      border: 3px solid #00e1ff;
+      border-radius: 20px;
+      padding: 2rem;
+      width: 90%;
+      max-width: 500px;
+      z-index: 300;
+      display: none;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 0 40px rgba(0, 225, 255, 0.8);
+      text-align: center;
+    }
+    
+    .result-title {
+      font-size: 2rem;
+      color: #00ffc3;
+      margin-bottom: 1.5rem;
+    }
+    
+    .result-score {
+      font-size: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    
+    .result-close {
+      padding: 0.8rem 2rem;
+      background: linear-gradient(135deg, #ff00ff, #00e1ff);
+      border: none;
+      border-radius: 30px;
+      color: white;
+      font-size: 1.2rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    
+    /* تصميم جديد للأزرار العلوية اليسرى */
+    .left-controls-column {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      z-index: 10;
+      background: rgba(0, 0, 0, 0.6);
+      border-radius: 30px;
+      padding: 12px;
+      border: 1px solid rgba(0, 255, 195, 0.3);
+      box-shadow: 0 0 20px rgba(0, 255, 195, 0.4);
+      max-width: 200px;
+    }
+    
+    @media (max-width: 768px) {
+      .left-controls-column {
+        top: 10px;
+        left: 10px;
+        padding: 8px;
+        gap: 0.6rem;
+        max-width: 180px;
+      }
+    }
+    
+    /* زر مشاهدة الفيديو */
+    .video-btn {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.75);
+      border: 2px solid #ff0000;
+      color: white;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 0 15px rgba(255, 0, 0, 0.5);
+      position: absolute;
+      bottom: 340px;
+      right: 15px;
+      z-index: 10;
+    }
+    
+    @media (max-width: 768px) {
+      .video-btn {
+        width: 42px;
+        height: 42px;
+        font-size: 1rem;
+        bottom: 280px;
+      }
+    }
+    
+    .video-btn:hover {
+      background: #ff0000;
+      transform: scale(1.1);
+    }
+    
+    /* شاشة الفيديو */
+    .video-modal {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(15, 12, 41, 0.95);
+      border: 3px solid #ff0000;
+      border-radius: 20px;
+      padding: 1.5rem;
+      width: 90%;
+      max-width: 800px;
+      z-index: 300;
+      display: none;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 0 40px rgba(255, 0, 0, 0.8);
+      text-align: center;
+    }
+    
+    .video-container {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%; /* نسبة 16:9 */
+      height: 0;
+      margin: 1.5rem 0;
+    }
+    
+    #videoPlayer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 10px;
+      outline: none;
+    }
+    
+    .video-controls {
+      position: absolute;
+      bottom: 10px;
+      left: 0;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 15px;
+      z-index: 20;
+    }
+    
+    .video-control-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.7);
+      border: 1px solid #00ffc3;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    
+    .video-control-btn:hover {
+      background: #00ffc3;
+      color: #0f0c29;
+    }
+    
+    .play-btn {
+      width: 50px;
+      height: 50px;
+      font-size: 1.5rem;
+    }
+    
+    .video-progress {
+      flex: 1;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 0 10px;
+      cursor: pointer;
+    }
+    
+    .video-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(to right, #ff00ff, #00e1ff);
+      transition: width 0.1s linear;
+    }
+    
+    .video-time {
+      color: white;
+      font-size: 0.9rem;
+      min-width: 80px;
+      text-align: center;
+    }
+    
+    .video-close {
+      margin-top: 1rem;
+      padding: 0.8rem 2rem;
+      background: linear-gradient(135deg, #ff00ff, #00e1ff);
+      border: none;
+      border-radius: 30px;
+      color: white;
+      font-size: 1.2rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    
+    /* زر الرسوم المتحركة */
+    .animation-btn {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.75);
+      border: 2px solid #55ff55;
+      color: white;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 0 15px rgba(85, 255, 85, 0.5);
+      position: absolute;
+      bottom: 405px;
+      right: 15px;
+      z-index: 10;
+    }
+    
+    @media (max-width: 768px) {
+      .animation-btn {
+        width: 42px;
+        height: 42px;
+        font-size: 1rem;
+        bottom: 330px;
+      }
+    }
+    
+    .animation-btn:hover {
+      background: #55ff55;
+      color: #0f0c29;
+      transform: scale(1.1);
+    }
+    
+    /* عناصر تحكم الرسوم المتحركة */
+    .animation-controls {
+      position: absolute;
+      bottom: 15px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      z-index: 10;
+      background: rgba(0, 0, 0, 0.6);
+      padding: 10px;
+      border-radius: 30px;
+      backdrop-filter: blur(5px);
+      border: 1px solid rgba(0, 255, 195, 0.3);
+    }
+    
+    .file-error {
+      color: #ff5555;
+      text-align: center;
+      margin: 15px 0;
+      font-weight: bold;
+      display: none;
+    }
+    
+    .device-button .text {
+      font-size: 1.1rem;
+    }
+    
+    @media (max-width: 480px) {
+      .device-button .text {
+        font-size: 0.95rem;
+      }
+    }
+    
+    .quiz-container {
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    
+    .quiz-option {
+      text-align: center;
+      font-size: 1.1rem;
+    }
+    
+    /* تحسينات للتحميل */
+    .loader-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      display: none;
+    }
+  
+    /* Add button feedback states */
+    .category-button:active, .device-button:active, .control-btn:active, 
+    .info-btn:active, .simulator-back:active, .exploded-view:active,
+    .back-button:active, .component-button:active, .quiz-option:active {
+      transform: scale(0.95);
+    }
+
+    /* Improve popup responsiveness */
+    .video-modal, .result-container, .quiz-container, .intro-modal {
+      max-width: 90vw;
+      width: 90% !important;
+    }
+
+    /* Loading indicator for audio/video */
+    .media-loader {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: #00ffc3;
+      font-size: 2rem;
+      z-index: 20;
+      display: none;
+    }
+  
+</style>
+
+<style>
+#custom-tooltip {
+  position: fixed;
+  display: none;
+  background: linear-gradient(135deg, rgba(0, 0, 0, 0.9), rgba(30, 26, 71, 0.9));
+  color: white;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  z-index: 1000;
+  pointer-events: none;
+  border: 1px solid #00ffc3;
+  box-shadow: 0 0 15px rgba(0, 255, 195, 0.7);
+  backdrop-filter: blur(5px);
+  text-align: center;
+  max-width: 200px;
+  transform: translateX(-50%);
+  opacity: 0;
+  animation: fadeIn 0.3s ease forwards;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 768px) {
+  #custom-tooltip {
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+}
+</style>
+
+</head>
+<body>
+  <div class="loader-overlay" id="globalLoader">
+    <div class="loader"></div>
+    <div class="loading-text" id="globalLoadingText">جاري التحميل...</div>
+    <div class="progress-bar" id="globalProgressBar">
+      <div class="progress-bar-fill" id="globalProgressFill"></div>
+    </div>
+  </div>
+  
+  <div class="container">
+    <div class="header">
+      <h1>🧬 المحاكي التفاعلي ثلاثي الأبعاد للأحياء 🌿</h1>
+      <div class="subtitle">استكشف جسم الإنسان والنبات بتجربة تفاعلية ثلاثية الأبعاد مع شروحات مفصلة وتقنية التفتيت الذكي</div>
+    </div>
+    
+    <div class="main-menu">
+      <button class="category-button" onclick="showDevices('human')">
+        <div class="icon">🧍‍♂️</div>
+        <div class="text">أجهزة جسم الإنسان</div>
+      </button>
+      <button class="category-button" onclick="showDevices('plant')">
+        <div class="icon">🌱</div>
+        <div class="text">أجهزة النبات</div>
+      </button>
+    </div>
+    
+    <!-- قسم أجهزة الإنسان -->
+    <div id="humanDevices" class="devices-container">
+      <h2 class="section-title">أجهزة جسم الإنسان</h2>
+      
+      <div class="devices-grid">
+        <button class="device-button" onclick="loadSimulator('human', 'الجهاز العصبي')">
+          <div class="icon">🧠</div>
+          <div class="text">الجهاز العصبي</div>
+        </button>
+        <button class="device-button" onclick="loadSimulator('human', 'الجهاز الدوري')">
+          <div class="icon">❤️</div>
+          <div class="text">الجهاز الدوري</div>
+        </button>
+        <button class="device-button" onclick="loadSimulator('human', 'الجهاز التنفسي')">
+          <div class="icon">🌬️</div>
+          <div class="text">الجهاز التنفسي</div>
+        </button>
+        <button class="device-button" onclick="loadSimulator('human', 'الجهاز الهضمي')">
+          <div class="icon">🍔</div>
+          <div class="text">الجهاز الهضمي</div>
+        </button>
+        <button class="device-button" onclick="loadSimulator('human', 'الجهاز التناسلي')">
+          <div class="icon">🧬</div>
+          <div class="text">الجهاز التناسلي</div>
+        </button>
+        <button class="device-button" onclick="loadSimulator('human', 'الجهاز العضلي')">
+          <div class="icon">💪</div>
+          <div class="text">الجهاز العضلي</div>
+        </button>
+        <button class="device-button" onclick="loadSimulator('human', 'الجهاز الهيكلي')">
+          <div class="icon">🦴</div>
+          <div class="text">الجهاز الهيكلي</div>
+        </button>
+        <button class="device-button" onclick="loadSimulator('human', 'الجهاز البولي')">
+          <div class="icon">💧</div>
+          <div class="text">الجهاز البولي</div>
+        </button>
+        <button class="device-button" onclick="loadSimulator('human', 'الجهاز الليمفاوي')">
+          <div class="icon">🩸</div>
+          <div class="text">الجهاز الليمفاوي</div>
+        </button>
+        <button class="device-button" onclick="loadSimulator('human', 'جهاز الغدد الصماء')">
+          <div class="icon">⚖️</div>
+          <div class="text">جهاز الغدد الصماء</div>
+        </button>
+        <button class="device-button" onclick="loadSimulator('human', 'الجلد والغدد')">
+          <div class="icon">🫧</div>
+          <div class="text">الجلد والغدد</div>
+        </button>
+      </div>
+      
+      <button class="back-button" onclick="hideDevices()">
+        <i class="fas fa-arrow-left"></i> العودة للقائمة الرئيسية
+      </button>
+    </div>
+    
+    <!-- قسم أجهزة النبات -->
+    <div id="plantDevices" class="devices-container">
+      <h2 class="section-title">أجهزة النبات</h2>
+      
+      <div class="devices-grid">
+        <button class="device-button" onclick="loadSimulator('plant', 'جهاز النقل في النبات')">
+          <div class="icon">🌱</div>
+          <div class="text">جهاز النقل</div>
+        </button>
+        <button class="device-button" onclick="loadSimulator('plant', 'التركيب التشريحي للنبات')">
+          <div class="icon">🪴</div>
+          <div class="text">التركيب التشريحي</div>
+        </button>
+        <button class="device-button" onclick="loadSimulator('plant', 'التمثيل الضوئي')">
+          <div class="icon">🌞</div>
+          <div class="text">التمثيل الضوئي</div>
+        </button>
+        <button class="device-button" onclick="loadSimulator('plant', 'امتصاص الماء والأملاح')">
+          <div class="icon">💧</div>
+          <div class="text">امتصاص الماء</div>
+        </button>
+        <button class="device-button" onclick="loadSimulator('plant', 'الجهاز الهرموني في النبات')">
+          <div class="icon">⚗️</div>
+          <div class="text">الجهاز الهرموني</div>
+        </button>
+      </div>
+      
+      <button class="back-button" onclick="hideDevices()">
+        <i class="fas fa-arrow-left"></i> العودة للقائمة الرئيسية
+      </button>
+    </div>
+  </div>
+  
+  <!-- شاشة المحاكي -->
+  <div id="simulator" class="simulator-container">
+    <div class="model-container">
+      <canvas id="three-canvas"></canvas>
+      <div class="loader" id="modelLoader"></div>
+      <div class="loading-text" id="loadingText">جاري تحميل النموذج ثلاثي الأبعاد...</div>
+      <div class="progress-bar" id="progressBar">
+        <div class="progress-bar-fill" id="progressFill"></div>
+      </div>
+      <div class="sound-wave" id="soundWave"></div>
+      <div class="file-error" id="fileError"></div>
+    </div>
+    
+    <!-- عناصر التحكم في المحاكي - الجانب الأيمن -->
+    <div class="right-controls-column">
+      <button class="control-btn" id="rotateLeft">
+        <i class="fas fa-undo"></i>
+      </button>
+      <button class="control-btn" id="zoomIn">
+        <i class="fas fa-search-plus"></i>
+      </button>
+      <button class="control-btn" id="zoomOut">
+        <i class="fas fa-search-minus"></i>
+      </button>
+      <button class="control-btn" id="resetView">
+        <i class="fas fa-sync-alt"></i>
+      </button>
+      <button class="info-btn" onclick="showDeviceInfo()">
+        <i class="fas fa-info-circle"></i>
+      </button>
+      <button class="simulator-back" onclick="closeSimulator()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <!-- تصميم جديد للأزرار العلوية اليسرى -->
+    <div class="left-controls-column">
+      <button class="exploded-view" id="explodeBtn">
+        <i class="fas fa-expand-arrows-alt"></i> 🧩 فك الجهاز
+      </button>
+      <button class="lang-btn" onclick="toggleLanguage()">
+        <i class="fas fa-language"></i> English
+      </button>
+      <div class="user-stats" id="userStats">
+        <i class="fas fa-user"></i> المستخدم: ضيف
+      </div>
+    </div>
+    
+    <!-- أزرار المكونات بعد التفكيك -->
+    <div id="componentsContainer" class="components-container">
+      <!-- سيتم ملؤها ديناميكياً حسب الجهاز -->
+    </div>
+    
+    <!-- زر الوضع الليلي -->
+    <button class="night-mode-btn" id="nightModeBtn">
+      <i class="fas fa-moon"></i>
+    </button>
+    
+    <!-- زر مشاركة تيليجرام -->
+    <button class="telegram-btn" id="telegramBtn">
+      <i class="fab fa-telegram"></i>
+    </button>
+    
+    <!-- زر الصوت -->
+    <button class="sound-btn" id="soundBtn">
+      <i class="fas fa-volume-up"></i>
+    </button>
+    
+    <!-- زر الاختبار -->
+    <button class="quiz-btn" id="quizBtn">
+      <i class="fas fa-question"></i>
+    </button>
+    
+    <!-- زر الواقع المعزز -->
+    <button class="ar-btn" id="arBtn">
+      <i class="fas fa-vr-cardboard"></i>
+    </button>
+    
+    <!-- زر الفيديو -->
+    <button class="video-btn" id="videoBtn">
+      <i class="fas fa-video"></i>
+    </button>
+    
+    <!-- زر الرسوم المتحركة -->
+    <button class="animation-btn" id="animationBtn">
+      <i class="fas fa-play"></i>
+    </button>
+    
+    <!-- عناصر تحكم الرسوم المتحركة -->
+    <div class="animation-controls" id="animationControls" style="display: none;">
+      <button class="animation-btn" id="playAnimation">
+        <i class="fas fa-play"></i>
+      </button>
+      <button class="animation-btn" id="pauseAnimation">
+        <i class="fas fa-pause"></i>
+      </button>
+      <button class="animation-btn" id="stopAnimation">
+        <i class="fas fa-stop"></i>
+      </button>
+    </div>
+  </div>
+  
+  <!-- رسالة الشرح -->
+  <div id="introModal" class="intro-modal">
+    <h2 class="modal-title" id="modalTitle"></h2>
+    <p class="modal-description" id="modalDescription"></p>
+    
+    <button class="modal-ok" onclick="closeModal()">موافق</button>
+  </div>
+  
+  <!-- اختبار تفاعلي -->
+  <div id="quizContainer" class="quiz-container">
+    <h2 class="quiz-title">اختبار تفاعلي</h2>
+    <p class="quiz-question" id="quizQuestion"></p>
+    <div class="quiz-options" id="quizOptions"></div>
+    <button class="quiz-next" id="quizNext">السؤال التالي</button>
+  </div>
+  
+  <!-- شاشة النتيجة -->
+  <div id="resultContainer" class="result-container">
+    <h2 class="result-title" id="resultTitle">نتيجة الاختبار</h2>
+    <p class="result-score" id="resultScore"></p>
+    <button class="result-close" onclick="closeResult()">إغلاق</button>
+  </div>
+  
+  <!-- شاشة الواقع المعزز -->
+  <div id="arOverlay" class="ar-overlay">
+    <h2 class="modal-title">تجربة الواقع المعزز</h2>
+    <p class="ar-instructions">
+      لاستخدام تجربة الواقع المعزز، قم بمسح رمز الاستجابة السريعة باستخدام هاتفك الذكي أو افتح الرابط أدناه على جهاز يدعم تقنية AR
+    </p>
+    <div class="ar-qr" id="arQr">
+      <i class="fas fa-qrcode"></i>
+    </div>
+    <p id="arLink" class="modal-description">https://bio-simulator-ar.com</p>
+    <button class="ar-close" onclick="closeAR()">إغلاق</button>
+  </div>
+  
+  <!-- شاشة الفيديو -->
+  <div id="videoModal" class="video-modal">
+    <h2 class="modal-title" id="videoTitle"></h2>
+    <div class="video-container">
+      <video id="videoPlayer" controls>
+        <source id="videoSource" type="video/mp4">
+        المتصفح لا يدعم تشغيل الفيديو.
+      </video>
+      <div class="video-controls">
+        <button class="video-control-btn play-btn" id="videoPlayBtn">
+          <i class="fas fa-play"></i>
+        </button>
+        <div class="video-progress" id="videoProgress">
+          <div class="video-progress-fill" id="videoProgressFill"></div>
+        </div>
+        <div class="video-time" id="videoTime">00:00 / 00:00</div>
+        <button class="video-control-btn" id="videoMuteBtn">
+          <i class="fas fa-volume-up"></i>
+        </button>
+        <button class="video-control-btn" id="videoFullscreenBtn">
+          <i class="fas fa-expand"></i>
+        </button>
+      </div>
+    </div>
+    <button class="video-close" onclick="closeVideo()">✅ تمت المشاهدة</button>
+  </div>
+  
+  <div class="footer">
+    تم التصميم والبرمجة بواسطة <span>يوسف أمين</span> - محاكي الأحياء الذكي
+  </div>
+  
+  <script>
+    // بيانات الجهاز
+    const deviceDescriptions = {
+      'الجهاز العصبي': {
+        ar: '🧠 الجهاز العصبي هو شبكة اتصالات داخلية في جسم الإنسان تساعده على التواصل مع البيئة المحيطة. يتكون من الدماغ والنخاع الشوكي والأعصاب. الدماغ هو مركز التحكم الرئيسي، والحبل الشوكي ينقل الإشارات، والأعصاب تربط الجسم بالجهاز العصبي المركزي.',
+        en: '🧠 The nervous system is an internal communication network in the human body that helps it interact with the surrounding environment. It consists of the brain, spinal cord, and nerves. The brain is the main control center, the spinal cord transmits signals, and the nerves connect the body to the central nervous system.'
+      },
+      'الجهاز الدوري': {
+        ar: '❤️ الجهاز الدوري يتكون من القلب والأوعية الدموية والدم. وظيفته نقل الأكسجين والمواد الغذائية إلى خلايا الجسم وإزالة ثاني أكسيد الكربون والفضلات. القلب يضخ الدم عبر شبكة من الشرايين والأوردة والشعيرات الدموية.',
+        en: '❤️ The circulatory system consists of the heart, blood vessels, and blood. Its function is to transport oxygen and nutrients to body cells and remove carbon dioxide and waste. The heart pumps blood through a network of arteries, veins, and capillaries.'
+      },
+      'الجهاز التنفسي': {
+        ar: '🌬️ الجهاز التنفسي يزود الجسم بالأكسجين ويخلصه من ثاني أكسيد الكربون. يتكون من الأنف، البلعوم، الحنجرة، القصبة الهوائية، الشعب الهوائية والرئتين. عملية التنفس تتم عبر الشهيق والزفير.',
+        en: '🌬️ The respiratory system supplies the body with oxygen and removes carbon dioxide. It consists of the nose, pharynx, larynx, trachea, bronchi, and lungs. Breathing occurs through inhalation and exhalation.'
+      },
+      'الجهاز الهضمي': {
+        ar: '🍔 الجهاز الهضمي يحول الطعام إلى مواد مغذية يمتصها الجسم. يبدأ بالفم وينتهي بفتحة الشرج، ويتضمن المريء، المعدة، الأمعاء الدقيقة والغليظة، الكبد والبنكرياس. الإنزيمات الهاضمة تحلل الطعام إلى جزيئات صغيرة.',
+        en: '🍔 The digestive system converts food into nutrients that the body absorbs. It starts at the mouth and ends at the anus, including the esophagus, stomach, small and large intestines, liver, and pancreas. Digestive enzymes break down food into small molecules.'
+      },
+      'الجهاز التناسلي': {
+        ar: '🧬 الجهاز التناسلي مسؤول عن التكاثر وإنتاج النسل. يختلف بين الذكر والأنثى، حيث يحتوي الذكر على الخصيتين والقضيب، بينما تحتوي الأنثى على المبيضين والرحم والمهبل.',
+        en: '🧬 The reproductive system is responsible for reproduction and producing offspring. It differs between males and females, with males having testes and a penis, while females have ovaries, uterus, and vagina.'
+      },
+      'الجهاز العضلي': {
+        ar: '💪 الجهاز العضلي يتكون من العضلات التي تمكن الجسم من الحركة. هناك ثلاثة أنواع من العضلات: الهيكلية، الملساء، والقلبية. العضلات تعمل بالتنسيق مع الجهاز العصبي للتحكم في الحركة.',
+        en: '💪 The muscular system consists of muscles that enable body movement. There are three types of muscles: skeletal, smooth, and cardiac. Muscles work in coordination with the nervous system to control movement.'
+      },
+      'الجهاز الهيكلي': {
+        ar: '🦴 الجهاز الهيكلي هو الإطار الداعم لجسم الإنسان، يتكون من العظام والمفاصل والغضاريف. يوفر الحماية للأعضاء الداخلية ويسمح بالحركة. العظام تنتج خلايا الدم وتخزن المعادن الهامة.',
+        en: '🦴 The skeletal system is the supporting framework of the human body, consisting of bones, joints, and cartilage. It protects internal organs and allows movement. Bones produce blood cells and store important minerals.'
+      },
+      'الجهاز البولي': {
+        ar: '💧 الجهاز البولي مسؤول عن تخليص الجسم من الفضلات والسموم. يتكون من الكليتين، الحالبين، المثانة، والإحليل. يعمل على تنقية الدم وإخراج الفضلات على شكل بول.',
+        en: '💧 The urinary system is responsible for eliminating waste and toxins from the body. It consists of the kidneys, ureters, bladder, and urethra. It purifies the blood and excretes waste as urine.'
+      },
+      'الجهاز الليمفاوي': {
+        ar: '🩸 الجهاز الليمفاوي هو جزء من الجهاز المناعي، يتكون من الغدد الليمفاوية، الطحال، والأنسجة اللمفاوية. يعمل على حماية الجسم من العدوى وإزالة السوائل الزائدة من الأنسجة.',
+        en: '🩸 The lymphatic system is part of the immune system, consisting of lymph nodes, spleen, and lymphoid tissues. It protects the body from infection and removes excess fluid from tissues.'
+      },
+      'جهاز الغدد الصماء': {
+        ar: '⚖️ جهاز الغدد الصماء يتكون من غدد تفرز الهرمونات مباشرة في الدم. تشمل الغدة النخامية، الغدة الدرقية، البنكرياس، والغدد الكظرية. الهرمونات تنظم العديد من وظائف الجسم مثل النمو والتمثيل الغذائي.',
+        en: '⚖️ The endocrine system consists of glands that secrete hormones directly into the bloodstream. It includes the pituitary gland, thyroid gland, pancreas, and adrenal glands. Hormones regulate many body functions such as growth and metabolism.'
+      },
+      'الجلد والغدد': {
+        ar: '🫧 الجلد هو أكبر عضو في الجسم ويشكل حاجزًا وقائيًا ضد البيئة الخارجية. يتكون من البشرة، الأدمة، والنسيج تحت الجلدي. كما يحتوي على الغدد العرقية والدهنية التي تنظم حرارة الجسم.',
+        en: '🫧 The skin is the largest organ in the body and forms a protective barrier against the external environment. It consists of the epidermis, dermis, and subcutaneous tissue. It also contains sweat and sebaceous glands that regulate body temperature.'
+      },
+      'جهاز النقل في النبات': {
+        ar: '🌱 جهاز النقل في النبات يتكون من نسيج الخشب واللحاء. الخشب ينقل الماء والأملاح من الجذور إلى الأوراق، بينما اللحاء ينقل المواد الغذائية المصنعة من الأوراق إلى باقي أجزاء النبات.',
+        en: '🌱 The transport system in plants consists of xylem and phloem. Xylem transports water and salts from roots to leaves, while phloem transports manufactured nutrients from leaves to other parts of the plant.'
+      },
+      'التركيب التشريحي للنبات': {
+        ar: '🪴 التركيب التشريحي للنبات يشمل دراسة الأنسجة النباتية المختلفة مثل النسيج البرانشيمي، الكولنشيمي، والسكلرانشيمي. كما يشمل دراسة الجذور، السيقان، الأوراق، والزهور من الناحية التشريحية.',
+        en: '🪴 The anatomical structure of plants includes studying different plant tissues such as parenchyma, collenchyma, and sclerenchyma. It also includes studying the anatomical aspects of roots, stems, leaves, and flowers.'
+      },
+      'التمثيل الضوئي': {
+        ar: '🌞 التمثيل الضوئي هو عملية تقوم بها النباتات الخضراء لتحويل الطاقة الضوئية إلى طاقة كيميائية مخزنة في السكريات. تحدث في البلاستيدات الخضراء الموجودة في خلايا الأوراق.',
+        en: '🌞 Photosynthesis is a process by which green plants convert light energy into chemical energy stored in sugars. It occurs in the chloroplasts found in leaf cells.'
+      },
+      'امتصاص الماء والأملاح': {
+        ar: '💧 امتصاص الماء والأملاح يتم بواسطة الجذور النباتية. تنتقل المياه عبر النسيج الخشبي إلى الأوراق حيث تستخدم في عملية التمثيل الضوئي والنتح.',
+        en: '💧 Water and salt absorption occurs through plant roots. Water moves through xylem tissue to leaves where it is used in photosynthesis and transpiration.'
+      },
+      'الجهاز الهرموني في النبات': {
+        ar: '⚗️ الجهاز الهرموني في النبات يتكون من مجموعة من الهرمونات النباتية التي تنظم نمو النبات وتطوره. تشمل الأوكسينات، الجبريلينات، السيتوكينينات، الإيثيلين، وحمض الأبسيسيك.',
+        en: '⚗️ The hormonal system in plants consists of a group of plant hormones that regulate plant growth and development. These include auxins, gibberellins, cytokinins, ethylene, and abscisic acid.'
+      }
+    };
+
+    // معلومات الأعضاء لكل جهاز
+    const organInfo = {
+      'الجهاز العصبي': {
+        'المخ': {
+          name: { ar: 'المخ 🧠', en: 'Brain 🧠' },
+          function: { 
+            ar: 'المركز الرئيسي للتحكم في الجهاز العصبي، يتحكم في الحواس والحركة والذاكرة والتفكير.',
+            en: 'The main control center of the nervous system, controlling senses, movement, memory, and thinking.'
+          },
+          size: { ar: 'حوالي 1.4 كجم في البالغين', en: 'Approximately 1.4 kg in adults' },
+          diseases: { 
+            ar: ['الصرع', 'السكتة الدماغية', 'الزهايمر'],
+            en: ['Epilepsy', 'Stroke', 'Alzheimer\'s']
+          }
+        },
+        'الحبل الشوكي': {
+          name: { ar: 'الحبل الشوكي 🌀', en: 'Spinal Cord 🌀' },
+          function: { 
+            ar: 'ينقل الإشارات بين المخ وباقي الجسم، مسؤول عن الحركات الانعكاسية.',
+            en: 'Transmits signals between the brain and the rest of the body, responsible for reflex movements.'
+          },
+          length: { ar: 'حوالي 45 سم في البالغين', en: 'Approximately 45 cm in adults' }
+        },
+        'الأعصاب': {
+          name: { ar: 'الأعصاب ⚡', en: 'Nerves ⚡' },
+          function: { 
+            ar: 'حزم من الألياف العصبية تنقل الإشارات الكهربائية بين الجهاز العصبي المركزي وأجزاء الجسم المختلفة.',
+            en: 'Bundles of nerve fibers that transmit electrical signals between the central nervous system and various body parts.'
+          }
+        }
+      },
+      'الجهاز الدوري': {
+        'القلب': {
+          name: { ar: 'القلب ❤️', en: 'Heart ❤️' },
+          function: { 
+            ar: 'مضخة عضلية تنقل الدم إلى جميع أنحاء الجسم عبر الدورة الدموية.',
+            en: 'Muscular pump that circulates blood throughout the body via the circulatory system.'
+          },
+          size: { ar: 'بحجم قبضة اليد', en: 'Size of a fist' },
+          diseases: { 
+            ar: ['أمراض القلب التاجية', 'قصور القلب', 'اضطرابات نظم القلب'],
+            en: ['Coronary artery disease', 'Heart failure', 'Arrhythmias']
+          }
+        },
+        'الشرايين': {
+          name: { ar: 'الشرايين 🩸', en: 'Arteries 🩸' },
+          function: { 
+            ar: 'أوعية دموية تنقل الدم المؤكسج من القلب إلى خلايا الجسم.',
+            en: 'Blood vessels that carry oxygenated blood from the heart to body cells.'
+          },
+          length: { ar: 'أكثر من 100,000 كيلومتر في الجسم البشري', en: 'Over 100,000 kilometers in the human body' }
+        },
+        'الأوردة': {
+          name: { ar: 'الأوردة 💉', en: 'Veins 💉' },
+          function: { 
+            ar: 'أوعية دموية تعيد الدم غير المؤكسج من الجسم إلى القلب.',
+            en: 'Blood vessels that return deoxygenated blood from the body to the heart.'
+          }
+        }
+      },
+      'الجهاز التنفسي': {
+        'الرئتين': {
+          name: { ar: 'الرئتين 🌬️', en: 'Lungs 🌬️' },
+          function: { 
+            ar: 'عضو رئيسي في الجهاز التنفسي، يقوم بتبادل الأكسجين وثاني أكسيد الكربون.',
+            en: 'Primary organ of the respiratory system, responsible for oxygen and carbon dioxide exchange.'
+          }
+        },
+        'القصبة الهوائية': {
+          name: { ar: 'القصبة الهوائية 🌬️', en: 'Trachea 🌬️' },
+          function: { 
+            ar: 'تنقل الهواء بين الحنجرة والرئتين.',
+            en: 'Transports air between the larynx and the lungs.'
+          }
+        }
+      },
+      'جهاز النقل في النبات': {
+        'الخشب': {
+          name: { ar: 'الخشب 🌳', en: 'Xylem 🌳' },
+          function: { 
+            ar: 'ينقل الماء والأملاح المعدنية من الجذور إلى الأوراق.',
+            en: 'Transports water and mineral salts from roots to leaves.'
+          },
+          structure: { 
+            ar: 'يتكون من أوعية خشبية وقصيبات',
+            en: 'Composed of xylem vessels and tracheids'
+          }
+        },
+        'اللحاء': {
+          name: { ar: 'اللحاء 🍂', en: 'Phloem 🍂' },
+          function: { 
+            ar: 'ينقل المواد الغذائية المصنعة في الأوراق إلى باقي أجزاء النبات.',
+            en: 'Transports manufactured nutrients from leaves to other parts of the plant.'
+          }
+        }
+      }
+    };
+
+    // أسئلة الاختبار - تم توسيعها لتشمل جميع الأجهزة
+    const quizData = {
+      'الجهاز العصبي': [
+        {
+          question: { ar: 'ما هو العضو الرئيسي في الجهاز العصبي؟', en: 'What is the main organ in the nervous system?' },
+          options: {
+            ar: ['القلب', 'المخ', 'الكبد', 'الرئتين'],
+            en: ['Heart', 'Brain', 'Liver', 'Lungs']
+          },
+          answer: 1
+        },
+        {
+          question: { ar: 'ما هي وظيفة الأعصاب في الجسم؟', en: 'What is the function of nerves in the body?' },
+          options: {
+            ar: ['نقل الدم', 'نقل الإشارات العصبية', 'إنتاج الهرمونات', 'هضم الطعام'],
+            en: ['Transport blood', 'Transmit neural signals', 'Produce hormones', 'Digest food']
+          },
+          answer: 1
+        },
+        {
+          question: { ar: 'ما هو مرض الزهايمر؟', en: 'What is Alzheimer\'s disease?' },
+          options: {
+            ar: ['مرض في القلب', 'مرض في الكبد', 'مرض تنكسي في الدماغ', 'مرض في العظام'],
+            en: ['Heart disease', 'Liver disease', 'Degenerative brain disease', 'Bone disease']
+          },
+          answer: 2
+        }
+      ],
+      'الجهاز الدوري': [
+        {
+          question: { ar: 'ما هي وظيفة الجهاز الدوري؟', en: 'What is the function of the circulatory system?' },
+          options: {
+            ar: ['التنفس', 'الهضم', 'نقل الدم والأكسجين', 'التكاثر'],
+            en: ['Respiration', 'Digestion', 'Transport blood and oxygen', 'Reproduction']
+          },
+          answer: 2
+        },
+        {
+          question: { ar: 'ما هو أكبر وعاء دموي في الجسم؟', en: 'What is the largest blood vessel in the body?' },
+          options: {
+            ar: ['الشريان الأبهر', 'الوريد الأجوف', 'الشعيرات الدموية', 'الشريان الرئوي'],
+            en: ['Aorta', 'Vena cava', 'Capillaries', 'Pulmonary artery']
+          },
+          answer: 0
+        },
+        {
+          question: { ar: 'ما هو معدل ضربات القلب الطبيعي؟', en: 'What is the normal heart rate?' },
+          options: {
+            ar: ['60-100 ضربة/دقيقة', '20-40 ضربة/دقيقة', '120-150 ضربة/دقيقة', '150-200 ضربة/دقيقة'],
+            en: ['60-100 beats/minute', '20-40 beats/minute', '120-150 beats/minute', '150-200 beats/minute']
+          },
+          answer: 0
+        }
+      ],
+      'الجهاز التنفسي': [
+        {
+          question: { ar: 'ما هو العضو المسؤول عن تبادل الغازات في الجهاز التنفسي؟', en: 'Which organ is responsible for gas exchange in the respiratory system?' },
+          options: {
+            ar: ['الرئتين', 'القصبة الهوائية', 'البلعوم', 'الحنجرة'],
+            en: ['Lungs', 'Trachea', 'Pharynx', 'Larynx']
+          },
+          answer: 0
+        },
+        {
+          question: { ar: 'ما هو الغاز الذي نخرجه أثناء الزفير؟', en: 'Which gas do we exhale?' },
+          options: {
+            ar: ['الأكسجين', 'الهيدروجين', 'ثاني أكسيد الكربون', 'النيتروجين'],
+            en: ['Oxygen', 'Hydrogen', 'Carbon dioxide', 'Nitrogen']
+          },
+          answer: 2
+        },
+        {
+          question: { ar: 'كم عدد فصوص الرئة اليمنى؟', en: 'How many lobes does the right lung have?' },
+          options: {
+            ar: ['2 فصوص', '3 فصوص', '4 فصوص', '5 فصوص'],
+            en: ['2 lobes', '3 lobes', '4 lobes', '5 lobes']
+          },
+          answer: 1
+        }
+      ],
+      'الجهاز الهضمي': [
+        {
+          question: { ar: 'ما هو أول عضو في الجهاز الهضمي؟', en: 'What is the first organ in the digestive system?' },
+          options: {
+            ar: ['المعدة', 'الأمعاء الدقيقة', 'المريء', 'الفم'],
+            en: ['Stomach', 'Small intestine', 'Esophagus', 'Mouth']
+          },
+          answer: 3
+        },
+        {
+          question: { ar: 'أين يتم امتصاص معظم المواد الغذائية؟', en: 'Where are most nutrients absorbed?' },
+          options: {
+            ar: ['المعدة', 'الأمعاء الدقيقة', 'الأمعاء الغليظة', 'الكبد'],
+            en: ['Stomach', 'Small intestine', 'Large intestine', 'Liver']
+          },
+          answer: 1
+        },
+        {
+          question: { ar: 'ما هو دور الكبد في الجهاز الهضمي؟', en: 'What is the role of the liver in the digestive system?' },
+          options: {
+            ar: ['طحن الطعام', 'إنتاج الصفراء', 'امتصاص الماء', 'تخزين الفضلات'],
+            en: ['Grinding food', 'Producing bile', 'Absorbing water', 'Storing waste']
+          },
+          answer: 1
+        }
+      ],
+      'الجهاز التناسلي': [
+        {
+          question: { ar: 'ما هو العضو المسؤول عن إنتاج الحيوانات المنوية؟', en: 'Which organ produces sperm?' },
+          options: {
+            ar: ['الخصية', 'المبيض', 'الرحم', 'البروستاتا'],
+            en: ['Testes', 'Ovary', 'Uterus', 'Prostate']
+          },
+          answer: 0
+        },
+        {
+          question: { ar: 'أين يتم تخصيب البويضة؟', en: 'Where does fertilization occur?' },
+          options: {
+            ar: ['الرحم', 'قناة فالوب', 'المبيض', 'المهبل'],
+            en: ['Uterus', 'Fallopian tube', 'Ovary', 'Vagina']
+          },
+          answer: 1
+        },
+        {
+          question: { ar: 'ما هو هرمون الحمل؟', en: 'What is the pregnancy hormone?' },
+          options: {
+            ar: ['الإستروجين', 'البروجسترون', 'البرولاكتين', 'hCG'],
+            en: ['Estrogen', 'Progesterone', 'Prolactin', 'hCG']
+          },
+          answer: 3
+        }
+      ],
+      'الجهاز العضلي': [
+        {
+          question: { ar: 'كم عدد العضلات في جسم الإنسان؟', en: 'How many muscles are in the human body?' },
+          options: {
+            ar: ['حوالي 200 عضلة', 'حوالي 400 عضلة', 'حوالي 600 عضلة', 'حوالي 800 عضلة'],
+            en: ['About 200 muscles', 'About 400 muscles', 'About 600 muscles', 'About 800 muscles']
+          },
+          answer: 2
+        },
+        {
+          question: { ar: 'ما هي أكبر عضلة في جسم الإنسان؟', en: 'What is the largest muscle in the human body?' },
+          options: {
+            ar: ['عضلة الفخذ', 'عضلة الساق', 'عضلة الظهر', 'عضلة القلب'],
+            en: ['Thigh muscle', 'Calf muscle', 'Back muscle', 'Heart muscle']
+          },
+          answer: 0
+        },
+        {
+          question: { ar: 'ما هي وظيفة العضلات الملساء؟', en: 'What is the function of smooth muscles?' },
+          options: {
+            ar: ['حركة الهيكل العظمي', 'حركة القلب', 'حركة الأعضاء الداخلية', 'جميع ما سبق'],
+            en: ['Skeletal movement', 'Heart movement', 'Internal organ movement', 'All of the above']
+          },
+          answer: 2
+        }
+      ],
+      'الجهاز الهيكلي': [
+        {
+          question: { ar: 'كم عدد العظام في جسم الإنسان البالغ؟', en: 'How many bones are in the adult human body?' },
+          options: {
+            ar: ['206 عظام', '300 عظام', '150 عظام', '500 عظام'],
+            en: ['206 bones', '300 bones', '150 bones', '500 bones']
+          },
+          answer: 0
+        },
+        {
+          question: { ar: 'ما هي وظيفة الغضاريف؟', en: 'What is the function of cartilage?' },
+          options: {
+            ar: ['إنتاج خلايا الدم', 'تخزين المعادن', 'تقليل الاحتكاك بين العظام', 'حماية الأعصاب'],
+            en: ['Producing blood cells', 'Storing minerals', 'Reducing friction between bones', 'Protecting nerves']
+          },
+          answer: 2
+        },
+        {
+          question: { ar: 'ما هو أقوى عظم في جسم الإنسان؟', en: 'What is the strongest bone in the human body?' },
+          options: {
+            ar: ['عظم الفخذ', 'عظم الجمجمة', 'عظم الذراع', 'عظم الساق'],
+            en: ['Femur', 'Skull bone', 'Arm bone', 'Leg bone']
+          },
+          answer: 0
+        }
+      ],
+      'الجهاز البولي': [
+        {
+          question: { ar: 'ما هي وظيفة الكلى؟', en: 'What is the function of the kidneys?' },
+          options: {
+            ar: ['ضخ الدم', 'تنقية الدم', 'هضم الطعام', 'إنتاج الهرمونات'],
+            en: ['Pumping blood', 'Filtering blood', 'Digesting food', 'Producing hormones']
+          },
+          answer: 1
+        },
+        {
+          question: { ar: 'كم عدد الكلى في جسم الإنسان؟', en: 'How many kidneys are in the human body?' },
+          options: {
+            ar: ['واحدة', 'اثنتان', 'ثلاث', 'أربع'],
+            en: ['One', 'Two', 'Three', 'Four']
+          },
+          answer: 1
+        },
+        {
+          question: { ar: 'ما هو حجم البول الذي ينتجه الشخص البالغ يومياً؟', en: 'How much urine does an adult produce daily?' },
+          options: {
+            ar: ['0.5-1 لتر', '1-2 لتر', '2-3 لتر', '3-4 لتر'],
+            en: ['0.5-1 liter', '1-2 liters', '2-3 liters', '3-4 liters']
+          },
+          answer: 1
+        }
+      ],
+      'الجهاز الليمفاوي': [
+        {
+          question: { ar: 'ما هي وظيفة الجهاز الليمفاوي؟', en: 'What is the function of the lymphatic system?' },
+          options: {
+            ar: ['نقل الدم', 'الدفاع عن الجسم', 'الهضم', 'التنفس'],
+            en: ['Transporting blood', 'Defending the body', 'Digestion', 'Respiration']
+          },
+          answer: 1
+        },
+        {
+          question: { ar: 'ما هو أكبر عضو في الجهاز الليمفاوي؟', en: 'What is the largest organ in the lymphatic system?' },
+          options: {
+            ar: ['الطحال', 'الغدة الدرقية', 'الغدة النخامية', 'الغدة الكظرية'],
+            en: ['Spleen', 'Thyroid gland', 'Pituitary gland', 'Adrenal gland']
+          },
+          answer: 0
+        },
+        {
+          question: { ar: 'ما هو السائل الذي ينقله الجهاز الليمفاوي؟', en: 'What fluid does the lymphatic system transport?' },
+          options: {
+            ar: ['الدم', 'الليمف', 'الماء', 'البلازما'],
+            en: ['Blood', 'Lymph', 'Water', 'Plasma']
+          },
+          answer: 1
+        }
+      ],
+      'جهاز الغدد الصماء': [
+        {
+          question: { ar: 'ما هي وظيفة جهاز الغدد الصماء؟', en: 'What is the function of the endocrine system?' },
+          options: {
+            ar: ['نقل الدم', 'إفراز الهرمونات', 'الهضم', 'التنفس'],
+            en: ['Transporting blood', 'Secreting hormones', 'Digestion', 'Respiration']
+          },
+          answer: 1
+        },
+        {
+          question: { ar: 'ما هي الغدة المسؤولة عن تنظيم عملية الأيض؟', en: 'Which gland regulates metabolism?' },
+          options: {
+            ar: ['الغدة النخامية', 'الغدة الدرقية', 'البنكرياس', 'الغدة الكظرية'],
+            en: ['Pituitary gland', 'Thyroid gland', 'Pancreas', 'Adrenal gland']
+          },
+          answer: 1
+        },
+        {
+          question: { ar: 'ما هو الهرمون المسؤول عن تنظيم مستوى السكر في الدم؟', en: 'Which hormone regulates blood sugar levels?' },
+          options: {
+            ar: ['الإنسولين', 'الأدرينالين', 'الكورتيزول', 'الثيروكسين'],
+            en: ['Insulin', 'Adrenaline', 'Cortisol', 'Thyroxine']
+          },
+          answer: 0
+        }
+      ],
+      'الجلد والغدد': [
+        {
+          question: { ar: 'ما هو أكبر عضو في جسم الإنسان؟', en: 'What is the largest organ in the human body?' },
+          options: {
+            ar: ['القلب', 'الدماغ', 'الكبد', 'الجلد'],
+            en: ['Heart', 'Brain', 'Liver', 'Skin']
+          },
+          answer: 3
+        },
+        {
+          question: { ar: 'ما هي وظيفة الغدد العرقية؟', en: 'What is the function of sweat glands?' },
+          options: {
+            ar: ['إنتاج الدهون', 'تنظيم درجة الحرارة', 'إنتاج الشعر', 'تلوين الجلد'],
+            en: ['Producing oils', 'Regulating temperature', 'Producing hair', 'Coloring skin']
+          },
+          answer: 1
+        },
+        {
+          question: { ar: 'ما هي الطبقة الخارجية للجلد؟', en: 'What is the outer layer of skin called?' },
+          options: {
+            ar: ['الأدمة', 'البشرة', 'الطبقة تحت الجلدية', 'النسيج الضام'],
+            en: ['Dermis', 'Epidermis', 'Subcutaneous layer', 'Connective tissue']
+          },
+          answer: 1
+        }
+      ],
+      'جهاز النقل في النبات': [
+        {
+          question: { ar: 'ما هو النسيج المسؤول عن نقل الماء في النبات؟', en: 'Which tissue is responsible for transporting water in plants?' },
+          options: {
+            ar: ['اللحاء', 'الخشب', 'البشرة', 'القشرة'],
+            en: ['Phloem', 'Xylem', 'Epidermis', 'Cortex']
+          },
+          answer: 1
+        },
+        {
+          question: { ar: 'ما هي العملية التي يفقد فيها النبات الماء؟', en: 'What is the process by which plants lose water?' },
+          options: {
+            ar: ['التمثيل الضوئي', 'النتح', 'الامتصاص', 'التنفس'],
+            en: ['Photosynthesis', 'Transpiration', 'Absorption', 'Respiration']
+          },
+          answer: 1
+        },
+        {
+          question: { ar: 'ما هو اتجاه نقل المواد الغذائية في اللحاء؟', en: 'What is the direction of nutrient transport in phloem?' },
+          options: {
+            ar: ['من الجذور إلى الأوراق', 'من الأوراق إلى الجذور', 'في كلا الاتجاهين', 'من الساق إلى الأوراق'],
+            en: ['From roots to leaves', 'From leaves to roots', 'In both directions', 'From stem to leaves']
+          },
+          answer: 2
+        }
+      ],
+      'التركيب التشريحي للنبات': [
+        {
+          question: { ar: 'ما هي وظيفة الجذور في النبات؟', en: 'What is the function of roots in plants?' },
+          options: {
+            ar: ['البناء الضوئي', 'امتصاص الماء', 'إنتاج البذور', 'توفير الدعم'],
+            en: ['Photosynthesis', 'Water absorption', 'Seed production', 'Providing support']
+          },
+          answer: 1
+        },
+        {
+          question: { ar: 'ما هو الجزء المسؤول عن البناء الضوئي في النبات؟', en: 'Which part is responsible for photosynthesis in plants?' },
+          options: {
+            ar: ['الجذور', 'الساق', 'الأوراق', 'الأزهار'],
+            en: ['Roots', 'Stem', 'Leaves', 'Flowers']
+          },
+          answer: 2
+        },
+        {
+          question: { ar: 'ما هي وظيفة الأزهار في النبات؟', en: 'What is the function of flowers in plants?' },
+          options: {
+            ar: ['امتصاص الماء', 'التكاثر', 'توفير الدعم', 'تخزين الغذاء'],
+            en: ['Water absorption', 'Reproduction', 'Providing support', 'Storing food']
+          },
+          answer: 1
+        }
+      ],
+      'التمثيل الضوئي': [
+        {
+          question: { ar: 'ما هي العملية التي يحول فيها النبات الضوء إلى طاقة؟', en: 'What process converts light into energy in plants?' },
+          options: {
+            ar: ['التنفس', 'التمثيل الضوئي', 'النتح', 'الامتصاص'],
+            en: ['Respiration', 'Photosynthesis', 'Transpiration', 'Absorption']
+          },
+          answer: 1
+        },
+        {
+          question: { ar: 'ما هي المادة الخضراء المسؤولة عن امتصاص الضوء؟', en: 'What green substance absorbs light?' },
+          options: {
+            ar: ['الكلوروفيل', 'الزيانثوفيل', 'الكاروتين', 'الأنثوسيانين'],
+            en: ['Chlorophyll', 'Xanthophyll', 'Carotene', 'Anthocyanin']
+          },
+          answer: 0
+        },
+        {
+          question: { ar: 'ما هي المواد الناتجة عن عملية التمثيل الضوئي؟', en: 'What are the products of photosynthesis?' },
+          options: {
+            ar: ['الأكسجين والماء', 'ثاني أكسيد الكربون والماء', 'الأكسجين والجلوكوز', 'ثاني أكسيد الكربون والجلوكوز'],
+            en: ['Oxygen and water', 'Carbon dioxide and water', 'Oxygen and glucose', 'Carbon dioxide and glucose']
+          },
+          answer: 2
+        }
+      ],
+      'امتصاص الماء والأملاح': [
+        {
+          question: { ar: 'ما هو الجزء المسؤول عن امتصاص الماء في النبات؟', en: 'Which part absorbs water in plants?' },
+          options: {
+            ar: ['الأوراق', 'الساق', 'الجذور', 'الأزهار'],
+            en: ['Leaves', 'Stem', 'Roots', 'Flowers']
+          },
+          answer: 2
+        },
+        {
+          question: { ar: 'ما هي الشعيرات الجذرية؟', en: 'What are root hairs?' },
+          options: {
+            ar: ['شعيرات على الأوراق', 'شعيرات على الساق', 'شعيرات على الجذور', 'شعيرات على الأزهار'],
+            en: ['Hairs on leaves', 'Hairs on stem', 'Hairs on roots', 'Hairs on flowers']
+          },
+          answer: 2
+        },
+        {
+          question: { ar: 'ما هو الغرض من الشعيرات الجذرية؟', en: 'What is the purpose of root hairs?' },
+          options: {
+            ar: ['زيادة مساحة السطح للامتصاص', 'حماية الجذور', 'إنتاج الغذاء', 'تخزين الماء'],
+            en: ['Increase surface area for absorption', 'Protect roots', 'Produce food', 'Store water']
+          },
+          answer: 0
+        }
+      ],
+      'الجهاز الهرموني في النبات': [
+        {
+          question: { ar: 'ما هو الهرمون المسؤول عن استطالة الخلايا في النبات؟', en: 'Which hormone is responsible for cell elongation in plants?' },
+          options: {
+            ar: ['الأوكسين', 'الجبرلين', 'السيتوكينين', 'الإيثيلين'],
+            en: ['Auxin', 'Gibberellin', 'Cytokinin', 'Ethylene']
+          },
+          answer: 0
+        },
+        {
+          question: { ar: 'ما هو تأثير هرمون الإيثيلين على النبات؟', en: 'What is the effect of ethylene on plants?' },
+          options: {
+            ar: ['زيادة النمو', 'نضج الثمار', 'تساقط الأوراق', 'فتح البراعم'],
+            en: ['Increase growth', 'Ripen fruits', 'Leaf fall', 'Bud opening']
+          },
+          answer: 1
+        },
+        {
+          question: { ar: 'ما هو الهرمون المسؤول عن سكون البذور؟', en: 'Which hormone is responsible for seed dormancy?' },
+          options: {
+            ar: ['الأبسيسيك', 'الجبرلين', 'السيتوكينين', 'الإيثيلين'],
+            en: ['Abscisic acid', 'Gibberellin', 'Cytokinin', 'Ethylene']
+          },
+          answer: 0
+        }
+      ]
+    };
+
+    // ملفات النماذج 3D (GLB)
+    const modelFiles = {
+      'الجهاز العصبي': 'models/nervous_system.glb',
+      'الجهاز الدوري': 'models/circulatory_system.glb',
+      'الجهاز التنفسي': 'models/respiratory_system.glb',
+      'الجهاز الهضمي': 'models/digestive_system.glb',
+      'الجهاز التناسلي': 'models/reproductive_system.glb',
+      'الجهاز العضلي': 'models/muscular_system.glb',
+      'الجهاز الهيكلي': 'models/skeletal_system.glb',
+      'الجهاز البولي': 'models/urinary_system.glb',
+      'الجهاز الليمفاوي': 'models/lymphatic_system.glb',
+      'جهاز الغدد الصماء': 'models/endocrine_system.glb',
+      'الجلد والغدد': 'models/skin_system.glb',
+      'جهاز النقل في النبات': 'models/plant_transport.glb',
+      'التركيب التشريحي للنبات': 'models/plant_anatomy.glb',
+      'التمثيل الضوئي': 'models/photosynthesis.glb',
+      'امتصاص الماء والأملاح': 'models/water_absorption.glb',
+      'الجهاز الهرموني في النبات': 'models/plant_hormones.glb'
+    };
+
+    // ملفات الفيديو المحلية
+    const videoFiles = {
+      'الجهاز العصبي': 'videos/nervous_system.mp4',
+      'الجهاز الدوري': 'videos/circulatory_system.mp4',
+      'الجهاز التنفسي': 'videos/respiratory_system.mp4',
+      'الجهاز الهضمي': 'videos/digestive_system.mp4',
+      'الجهاز التناسلي': 'videos/reproductive_system.mp4',
+      'الجهاز العضلي': 'videos/muscular_system.mp4',
+      'الجهاز الهيكلي': 'videos/skeletal_system.mp4',
+      'الجهاز البولي': 'videos/urinary_system.mp4',
+      'الجهاز الليمفاوي': 'videos/lymphatic_system.mp4',
+      'جهاز الغدد الصماء': 'videos/endocrine_system.mp4',
+      'الجلد والغدد': 'videos/skin_system.mp4',
+      'جهاز النقل في النبات': 'videos/plant_transport.mp4',
+      'التركيب التشريحي للنبات': 'videos/plant_anatomy.mp4',
+      'التمثيل الضوئي': 'videos/photosynthesis.mp4',
+      'امتصاص الماء والأملاح': 'videos/water_absorption.mp4',
+      'الجهاز الهرموني في النبات': 'videos/plant_hormones.mp4'
+    };
+
+    // ملفات الصوت المحلية
+    const soundFiles = {
+      'المخ': 'sounds/brain_sound.mp3',
+      'القلب': 'sounds/heart_sound.mp3',
+      'الرئتين': 'sounds/lungs_sound.mp3',
+      'الخشب': 'sounds/xylem_sound.mp3',
+      'اللحاء': 'sounds/phloem_sound.mp3'
+    };
+
+    // متغيرات three.js
+    let scene, camera, renderer, controls, loader;
+    let currentModel = null;
+    let currentDevice = '';
+    let isExploded = false;
+    let originalPositions = {};
+    let explodedPositions = {};
+    let raycaster = new THREE.Raycaster();
+    let mouse = new THREE.Vector2();
+    let isNightMode = false;
+    let highlightedOrgan = null;
+    let isSoundEnabled = true;
+    let isEnglish = false;
+    let quizIndex = 0;
+    let quizScore = 0;
+    let currentAnimation = null;
+    let isAnimating = false;
+    let animationMixer = null;
+    
+    // إظهار أجهزة الإنسان أو النبات
+    function showDevices(type) {
+      document.querySelector('.main-menu').style.display = 'none';
+      document.getElementById(`${type}Devices`).style.display = 'block';
+    }
+    
+    // إخفاء الأجهزة والعودة للقائمة الرئيسية
+    function hideDevices() {
+      document.querySelector('.main-menu').style.display = 'flex';
+      document.getElementById('humanDevices').style.display = 'none';
+      document.getElementById('plantDevices').style.display = 'none';
+    }
+    
+    // تحميل المحاكي
+    function loadSimulator(type, device) {
+      currentDevice = device;
+      isExploded = false;
+      
+      // إظهار رسالة الشرح
+      document.getElementById('modalTitle').textContent = device;
+      document.getElementById('modalDescription').textContent = 
+        isEnglish ? deviceDescriptions[device].en : deviceDescriptions[device].ar;
+      
+      document.getElementById('introModal').style.display = 'block';
+    }
+    
+    // بدء المحاكي بعد إغلاق الرسالة
+    function startSimulator() {
+      document.getElementById('simulator').style.display = 'flex';
+      document.getElementById('userStats').style.display = 'block';
+      initThreeJS();
+    }
+    
+    // تهيئة three.js
+    function initThreeJS() {
+      // إظهار مؤشر التحميل
+      document.getElementById('modelLoader').style.display = 'block';
+      document.getElementById('loadingText').style.display = 'block';
+      document.getElementById('progressBar').style.display = 'block';
+      document.getElementById('progressFill').style.width = '0%';
+      document.getElementById('fileError').style.display = 'none';
+      
+      // إنشاء المشهد
+      if (scene) {
+        while(scene.children.length > 0) { 
+          scene.remove(scene.children[0]); 
+        }
+      } else {
+        scene = new THREE.Scene();
+      }
+      scene.background = new THREE.Color(0x050505);
+      
+      // إنشاء الكاميرا
+      camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+      camera.position.z = 5;
+      
+      // إنشاء العارض
+      if (!renderer) {
+        renderer = new THREE.WebGLRenderer({ 
+          canvas: document.getElementById('three-canvas'),
+          antialias: true,
+          alpha: true
+        });
+      }
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      
+      // إضافة التحكم في الكاميرا
+      if (controls) controls.dispose();
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.05;
+      controls.minDistance = 1; // الحد الأدنى للتكبير
+      controls.maxDistance = 20; // الحد الأقصى للتصغير
+      
+      // إضاءة ديناميكية
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+      scene.add(ambientLight);
+      
+      const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+      directionalLight.position.set(1, 1, 1);
+      scene.add(directionalLight);
+      
+      const pointLight = new THREE.PointLight(0x00ffc3, 1, 100);
+      pointLight.position.set(5, 5, 5);
+      scene.add(pointLight);
+      
+      // تحميل النموذج
+      loadDeviceModel();
+      
+      // تكوين الأحداث
+      window.addEventListener('resize', onWindowResize);
+      document.getElementById('three-canvas').addEventListener('click', onOrganClick);
+      document.getElementById('rotateLeft').addEventListener('click', () => rotateModel('left'));
+      document.getElementById('zoomIn').addEventListener('click', () => zoomModel('in'));
+      document.getElementById('zoomOut').addEventListener('click', () => zoomModel('out'));
+      document.getElementById('resetView').addEventListener('click', resetModel);
+      document.getElementById('explodeBtn').addEventListener('click', toggleExplodedView);
+      document.getElementById('nightModeBtn').addEventListener('click', toggleNightMode);
+      document.getElementById('telegramBtn').addEventListener('click', shareOnTelegram);
+      document.getElementById('soundBtn').addEventListener('click', toggleSound);
+      document.getElementById('quizBtn').addEventListener('click', startQuiz);
+      document.getElementById('quizNext').addEventListener('click', nextQuestion);
+      document.getElementById('arBtn').addEventListener('click', enterAR);
+      document.getElementById('videoBtn').addEventListener('click', showVideo);
+      document.getElementById('animationBtn').addEventListener('click', toggleAnimation);
+      document.getElementById('playAnimation').addEventListener('click', playAnimation);
+      document.getElementById('pauseAnimation').addEventListener('click', pauseAnimation);
+      document.getElementById('stopAnimation').addEventListener('click', stopAnimation);
+      
+      // بدء عرض المشهد
+      animate();
+    }
+    
+    // تحميل نموذج الجهاز باستخدام GLTFLoader
+    function loadDeviceModel() {
+      // مسح النموذج الحالي إذا كان موجوداً
+      if (currentModel) {
+        scene.remove(currentModel);
+        originalPositions = {};
+        explodedPositions = {};
+      }
+      
+      // إنشاء محمل GLTF
+      if (!loader) {
+        loader = new THREE.GLTFLoader();
+      }
+      
+      // مسار النموذج
+      const modelPath = modelFiles[currentDevice];
+      
+      // تحقق من وجود النموذج
+      checkFileExists(modelPath, function(exists) {
+        if (!exists) {
+          document.getElementById('loadingText').textContent = 
+            isEnglish ? 'Model not found, loading default model' : 'النموذج غير موجود، جاري تحميل نموذج افتراضي';
+          document.getElementById('fileError').textContent = 
+            isEnglish ? 'Error: Model file not found' : 'خطأ: ملف النموذج غير موجود';
+          document.getElementById('fileError').style.display = 'block';
+          
+          // إنشاء نموذج افتراضي
+          setTimeout(() => {
+            createDefaultModel();
+            setupComponentsList();
+            hideLoader();
+          }, 1000);
+          return;
+        }
+      
+        // بدء التحميل
+        loader.load(
+          modelPath,
+          function(gltf) {
+            currentModel = gltf.scene;
+            scene.add(currentModel);
+            
+            // إعداد قائمة المكونات
+            setupComponentsList();
+            
+            // إخفاء مؤشر التحميل
+            hideLoader();
+          },
+          function(xhr) {
+            // تحديث شريط التقدم
+            const percent = (xhr.loaded / xhr.total * 100).toFixed(2);
+            document.getElementById('progressFill').style.width = `${percent}%`;
+            document.getElementById('loadingText').textContent = 
+              isEnglish ? `Loading: ${percent}%` : `جاري التحميل: ${percent}%`;
+          },
+          function(error) {
+            // معالجة الخطأ
+            console.error('Error loading model:', error);
+            document.getElementById('fileError').textContent = 
+              isEnglish ? 'Error loading model' : 'حدث خطأ أثناء تحميل النموذج';
+            document.getElementById('fileError').style.display = 'block';
+            
+            // إنشاء نموذج افتراضي
+            setTimeout(() => {
+              createDefaultModel();
+              setupComponentsList();
+              hideLoader();
+            }, 1000);
+          }
+        );
+      });
+    }
+    
+    // إخفاء مؤشر التحميل
+    function hideLoader() {
+      document.getElementById('modelLoader').style.display = 'none';
+      document.getElementById('loadingText').style.display = 'none';
+      document.getElementById('progressBar').style.display = 'none';
+    }
+    
+    // إنشاء نموذج افتراضي في حالة عدم وجود مسار
+    function createDefaultModel() {
+      const group = new THREE.Group();
+      
+      // إنشاء أعضاء حسب الجهاز المختار
+      if (organInfo[currentDevice]) {
+        Object.keys(organInfo[currentDevice]).forEach((organ, index) => {
+          const color = new THREE.Color(`hsl(${index * 60}, 70%, 50%)`);
+          const geometry = new THREE.SphereGeometry(0.5, 16, 16);
+          const material = new THREE.MeshPhongMaterial({ 
+            color: color,
+            emissive: color.clone().multiplyScalar(0.2),
+            specular: new THREE.Color(0x111111),
+            shininess: 30
+          });
+          
+          const mesh = new THREE.Mesh(geometry, material);
+          mesh.name = organ;
+          
+          // توزيع الأعضاء في دائرة
+          const angle = (index / Object.keys(organInfo[currentDevice]).length) * Math.PI * 2;
+          const radius = 2;
+          mesh.position.set(
+            Math.cos(angle) * radius,
+            Math.sin(angle) * radius,
+            0
+          );
+          
+          // حفظ المواقع الأصلية
+          originalPositions[organ] = mesh.position.clone();
+          
+          group.add(mesh);
+        });
+      } else {
+        // نموذج افتراضي للجهاز
+        const geometry = new THREE.BoxGeometry(2, 2, 2);
+        const material = new THREE.MeshPhongMaterial({ 
+          color: 0x00ffc3,
+          emissive: 0x005555,
+          specular: 0x555555,
+          shininess: 30,
+          wireframe: false
+        });
+        
+        const mesh = new THREE.Mesh(geometry, material);
+        mesh.name = currentDevice;
+        group.add(mesh);
+      }
+      
+      currentModel = group;
+      scene.add(currentModel);
+    }
+    
+    // إعداد قائمة المكونات
+    function setupComponentsList() {
+      const container = document.getElementById('componentsContainer');
+      container.innerHTML = '';
+      
+      if (!organInfo[currentDevice]) {
+        container.style.display = 'none';
+        return;
+      }
+      
+      Object.keys(organInfo[currentDevice]).forEach(organ => {
+        const button = document.createElement('button');
+        button.className = 'component-button';
+        button.innerHTML = `
+          <div class="icon">${organInfo[currentDevice][organ].name.ar.charAt(0)}</div>
+        `;
+        
+        button.title = organInfo[currentDevice][organ].name.ar;
+        button.onclick = () => {
+          selectComponent(organ);
+          playOrganSound(organ);
+        };
+        
+        container.appendChild(button);
+      });
+      
+      container.style.display = 'flex';
+    }
+    
+    // تحديد مكون معين
+    function selectComponent(organ) {
+      // إزالة التأكيد من أي عضو آخر
+      if (highlightedOrgan) {
+        highlightedOrgan.material.emissive.set(0x000000);
+      }
+      
+      // البحث عن العضو في النموذج
+      let found = false;
+      currentModel.traverse(child => {
+        if (child.isMesh && child.name === organ) {
+          child.material.emissive.set(0xff0000);
+          highlightedOrgan = child;
+          found = true;
+          
+          // تكبير العضو في المشهد
+          focusOnOrgan(child);
+          
+          // إضافة تأثير تسليط الضوء المؤقت
+          setTimeout(() => {
+            child.material.emissive.set(0x000000);
+          }, 1000);
+        }
+      });
+      
+      if (!found) {
+        // البحث في المشهد بأكمله
+        scene.traverse(child => {
+          if (child.isMesh && child.name === organ) {
+            child.material.emissive.set(0xff0000);
+            highlightedOrgan = child;
+            
+            // تكبير العضو في المشهد
+            focusOnOrgan(child);
+            
+            // إضافة تأثير تسليط الضوء المؤقت
+            setTimeout(() => {
+              child.material.emissive.set(0x000000);
+            }, 1000);
+          }
+        });
+      }
+    }
+    
+    // تشغيل صوت للعضو المحدد
+    function playOrganSound(organ) {
+      if (!isSoundEnabled || !soundFiles[organ]) return;
+      
+      // إظهار تأثيرات الصوت
+      const soundWave = document.getElementById('soundWave');
+      soundWave.innerHTML = '';
+      
+      for (let i = 0; i < 3; i++) {
+        const wave = document.createElement('div');
+        wave.className = 'wave';
+        wave.style.left = `${Math.random() * 100}%`;
+        wave.style.top = `${Math.random() * 100}%`;
+        soundWave.appendChild(wave);
+      }
+      
+      soundWave.style.display = 'block';
+      setTimeout(() => {
+        soundWave.style.display = 'none';
+      }, 1500);
+      
+      // إنشاء وتشغيل الصوت
+      const audio = new Audio(soundFiles[organ]);
+      
+      // التحقق من وجود ملف الصوت
+      checkFileExists(soundFiles[organ], function(exists) {
+        if (!exists) {
+          console.error('Sound file not found:', soundFiles[organ]);
+          return;
+        }
+        
+        audio.play().catch(e => {
+          console.log('Audio play failed:', e);
+        });
+      });
+    }
+    
+    // تبديل الوضع الليلي
+    function toggleNightMode() {
+      isNightMode = !isNightMode;
+      document.body.classList.toggle('night-mode', isNightMode);
+      
+      // تحديث لون خلفية المشهد
+      scene.background = new THREE.Color(isNightMode ? 0x050520 : 0x050505);
+      
+      // تحديث ألوان الإضاءة
+      scene.traverse(child => {
+        if (child.isLight) {
+          child.intensity = isNightMode ? 0.4 : 0.8;
+        }
+      });
+    }
+    
+    // مشاركة على تيليجرام
+    function shareOnTelegram() {
+      const text = `جرب محاكي الأحياء ثلاثي الأبعاد! ${window.location.href}`;
+      const url = `https://t.me/share/url?url=${encodeURIComponent(window.location.href)}&text=${encodeURIComponent(text)}`;
+      window.open(url, '_blank');
+    }
+    
+    // تبديل الصوت
+    function toggleSound() {
+      isSoundEnabled = !isSoundEnabled;
+      const icon = document.getElementById('soundBtn').querySelector('i');
+      icon.className = isSoundEnabled ? 'fas fa-volume-up' : 'fas fa-volume-mute';
+    }
+    
+    // بدء اختبار تفاعلي
+    function startQuiz() {
+      if (!quizData[currentDevice] || quizData[currentDevice].length === 0) {
+        alert(isEnglish ? 'No quiz available for this device' : 'لا يوجد اختبار متاح لهذا الجهاز');
+        return;
+      }
+      
+      quizIndex = 0;
+      quizScore = 0;
+      nextQuestion();
+      document.getElementById('quizContainer').style.display = 'block';
+    }
+    
+    // عرض السؤال التالي
+    function nextQuestion() {
+      const questions = quizData[currentDevice];
+      if (quizIndex >= questions.length) {
+        // نهاية الاختبار
+        document.getElementById('quizQuestion').textContent = isEnglish 
+          ? `Quiz completed! Your score: ${quizScore}/${questions.length}` 
+          : `تم الانتهاء من الاختبار! نتيجتك: ${quizScore}/${questions.length}`;
+        
+        document.getElementById('quizOptions').innerHTML = '';
+        document.getElementById('quizNext').textContent = isEnglish ? 'Close' : 'إغلاق';
+        document.getElementById('quizNext').onclick = () => {
+          document.getElementById('quizContainer').style.display = 'none';
+          showResult();
+        };
+        return;
+      }
+      
+      const question = questions[quizIndex];
+      document.getElementById('quizQuestion').textContent = 
+        isEnglish ? question.question.en : question.question.ar;
+      
+      const optionsContainer = document.getElementById('quizOptions');
+      optionsContainer.innerHTML = '';
+      
+      const options = isEnglish ? question.options.en : question.options.ar;
+      options.forEach((option, index) => {
+        const optionElement = document.createElement('div');
+        optionElement.className = 'quiz-option';
+        optionElement.textContent = option;
+        optionElement.onclick = () => checkAnswer(index, question.answer);
+        optionsContainer.appendChild(optionElement);
+      });
+      
+      document.getElementById('quizNext').style.display = 'none';
+    }
+    
+    // التحقق من الإجابة
+    function checkAnswer(selected, correct) {
+      const options = document.querySelectorAll('.quiz-option');
+      options.forEach((option, index) => {
+        if (index === correct) {
+          option.classList.add('correct');
+        } else if (index === selected) {
+          option.classList.add('incorrect');
+        }
+        option.onclick = null;
+      });
+      
+      if (selected === correct) {
+        quizScore++;
+      }
+      
+      document.getElementById('quizNext').style.display = 'block';
+      quizIndex++;
+    }
+    
+    // عرض نتيجة الاختبار
+    function showResult() {
+      const questions = quizData[currentDevice];
+      const title = isEnglish ? 'Quiz Result' : 'نتيجة الاختبار';
+      const score = isEnglish ? 
+        `Your score: ${quizScore}/${questions.length}` : 
+        `نقاطك: ${quizScore}/${questions.length}`;
+      
+      document.getElementById('resultTitle').textContent = title;
+      document.getElementById('resultScore').textContent = score;
+      document.getElementById('resultContainer').style.display = 'block';
+    }
+    
+    // إغلاق شاشة النتيجة
+    function closeResult() {
+      document.getElementById('resultContainer').style.display = 'none';
+    }
+    
+    // تفعيل الواقع المعزز
+    function enterAR() {
+      document.getElementById('arOverlay').style.display = 'flex';
+    }
+    
+    // إغلاق شاشة الواقع المعزز
+    function closeAR() {
+      document.getElementById('arOverlay').style.display = 'none';
+    }
+    
+    // تفكيك الجهاز
+    function toggleExplodedView() {
+      isExploded = !isExploded;
+      
+      if (isExploded) {
+        explodeDevice();
+        document.getElementById('explodeBtn').innerHTML = '<i class="fas fa-compress-arrows-alt"></i> 🧩 تجميع الجهاز';
+      } else {
+        assembleDevice();
+        document.getElementById('explodeBtn').innerHTML = '<i class="fas fa-expand-arrows-alt"></i> 🧩 فك الجهاز';
+      }
+    }
+    
+    // تفكيك الجهاز إلى أجزائه
+    function explodeDevice() {
+      if (!currentModel) return;
+      
+      // حساب عدد الأعضاء
+      const organs = [];
+      currentModel.traverse(child => {
+        if (child.isMesh && originalPositions[child.name]) {
+          organs.push(child);
+        }
+      });
+      
+      const count = organs.length;
+      const radius = count * 0.3; // نصف القطر يعتمد على عدد الأعضاء
+      
+      // حفظ المواقع الأصلية إذا لم تكن محفوظة مسبقاً
+      if (Object.keys(explodedPositions).length === 0) {
+        organs.forEach((organ, index) => {
+          const angle = (index / count) * Math.PI * 2;
+          const x = Math.cos(angle) * radius;
+          const y = Math.sin(angle) * radius;
+          explodedPositions[organ.name] = new THREE.Vector3(x, y, 0);
+        });
+      }
+      
+      // تطبيق الحركة التفكيكية
+      organs.forEach(organ => {
+        const targetPosition = explodedPositions[organ.name];
+        if (targetPosition) {
+          organ.position.copy(targetPosition);
+        }
+      });
+      
+      // إظهار قائمة الأعضاء
+      document.getElementById('componentsContainer').style.display = 'flex';
+    }
+    
+    // تجميع الجهاز
+    function assembleDevice() {
+      if (!currentModel) return;
+      
+      currentModel.traverse(child => {
+        if (child.isMesh && originalPositions[child.name]) {
+          child.position.copy(originalPositions[child.name]);
+        }
+      });
+      
+      // إخفاء قائمة الأعضاء
+      document.getElementById('componentsContainer').style.display = 'none';
+    }
+    
+    // تدوير النموذج
+    function rotateModel(direction) {
+      if (!currentModel) return;
+      
+      const angle = direction === 'left' ? Math.PI / 8 : -Math.PI / 8;
+      currentModel.rotation.y += angle;
+    }
+    
+    // تكبير/تصغير النموذج
+    function zoomModel(action) {
+      if (!controls) return;
+      
+      const delta = action === 'in' ? -0.5 : 0.5;
+      controls.dolly(delta);
+      controls.update();
+    }
+    
+    // إعادة تعيين العرض
+    function resetModel() {
+      if (!currentModel || !controls) return;
+      
+      // إعادة تعيين الموضع والدوران
+      currentModel.position.set(0, 0, 0);
+      currentModel.rotation.set(0, 0, 0);
+      
+      // إعادة تعيين الكاميرا
+      camera.position.set(0, 0, 5);
+      controls.reset();
+    }
+    
+    // النقر على عضو في النموذج
+    function onOrganClick(event) {
+      if (!currentModel) return;
+      
+      // حساب موضع الماوس
+      const rect = document.getElementById('three-canvas').getBoundingClientRect();
+      mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+      
+      // تحديث الراسم
+      raycaster.setFromCamera(mouse, camera);
+      
+      // البحث عن التقاطعات
+      const intersects = raycaster.intersectObjects(currentModel.children, true);
+      
+      if (intersects.length > 0) {
+        const object = intersects[0].object;
+        
+        // البحث عن اسم العضو
+        selectComponent(object.name);
+        playOrganSound(object.name);
+      }
+    }
+    
+    // تبديل الرسوم المتحركة
+    function toggleAnimation() {
+      if (!isAnimating) {
+        startAnimation();
+      } else {
+        stopAnimation();
+      }
+    }
+    
+    // بدء رسوم متحركة توضيحية
+    function startAnimation() {
+      if (!currentModel || isAnimating) return;
+      
+      // إظهار عناصر التحكم
+      document.getElementById('animationControls').style.display = 'flex';
+      isAnimating = true;
+      
+      // إنشاء رسوم متحركة بسيطة (تدوير)
+      currentAnimation = {
+        startTime: Date.now(),
+        rotationSpeed: 0.01
+      };
+    }
+    
+    // تشغيل الرسوم المتحركة
+    function playAnimation() {
+      if (!isAnimating) {
+        startAnimation();
+      }
+    }
+    
+    // إيقاف الرسوم المتحركة
+    function pauseAnimation() {
+      isAnimating = false;
+    }
+    
+    // إيقاف الرسوم المتحركة
+    function stopAnimation() {
+      isAnimating = false;
+      document.getElementById('animationControls').style.display = 'none';
+      
+      // إعادة النموذج إلى حالته الأصلية
+      resetModel();
+    }
+    
+    // البحث عن عضو بالاسم
+    function findOrganByName(name) {
+      let foundOrgan = null;
+      scene.traverse(child => {
+        if (child.isMesh && child.name === name) {
+          foundOrgan = child;
+        }
+      });
+      return foundOrgan;
+    }
+    
+    // إظهار معلومات الجهاز
+    function showDeviceInfo() {
+      document.getElementById('modalTitle').textContent = currentDevice;
+      document.getElementById('modalDescription').textContent = 
+        isEnglish ? deviceDescriptions[currentDevice].en : deviceDescriptions[currentDevice].ar;
+      document.getElementById('introModal').style.display = 'block';
+    }
+    
+    // إغلاق النافذة المنبثقة
+    function closeModal() {
+      document.getElementById('introModal').style.display = 'none';
+      startSimulator();
+    }
+    
+    // إغلاق المحاكي
+    function closeSimulator() {
+      document.getElementById('simulator').style.display = 'none';
+      stopAnimation();
+    }
+    
+    // تبديل اللغة
+    function toggleLanguage() {
+      isEnglish = !isEnglish;
+      document.querySelector('.lang-btn').innerHTML = 
+        isEnglish ? '<i class="fas fa-language"></i> العربية' : '<i class="fas fa-language"></i> English';
+      
+      // تحديث واجهة المستخدم حسب اللغة المحددة
+      updateUIForLanguage();
+    }
+    
+    // تحديث واجهة المستخدم حسب اللغة
+    function updateUIForLanguage() {
+      // تحديث النصوص الرئيسية
+      document.querySelector('h1').textContent = 
+        isEnglish ? '🧬 Interactive 3D Biology Simulator 🌿' : '🧬 المحاكي التفاعلي ثلاثي الأبعاد للأحياء 🌿';
+      
+      document.querySelector('.subtitle').textContent = isEnglish 
+        ? 'Explore the human body and plants with an interactive 3D experience and detailed explanations' 
+        : 'استكشف جسم الإنسان والنبات بتجربة تفاعلية ثلاثية الأبعاد مع شروحات مفصلة وتقنية التفتيت الذكي';
+      
+      // تحديث الأزرار
+      document.querySelector('.exploded-view').innerHTML = 
+        isEnglish ? '<i class="fas fa-expand-arrows-alt"></i> 🧩 Explode Device' : '<i class="fas fa-expand-arrows-alt"></i> 🧩 فك الجهاز';
+      
+      document.getElementById('userStats').innerHTML = isEnglish 
+        ? '<i class="fas fa-user"></i> User: Guest' : '<i class="fas fa-user"></i> المستخدم: ضيف';
+    }
+    
+    // ضبط الحجم عند تغيير حجم النافذة
+    function onWindowResize() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+    
+    // تحريك المشهد
+    function animate() {
+      requestAnimationFrame(animate);
+      
+      // تطبيق الرسوم المتحركة إذا كانت نشطة
+      if (isAnimating && currentAnimation) {
+        currentModel.rotation.y += currentAnimation.rotationSpeed;
+      }
+      
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    
+    // عرض الفيديو
+    function showVideo() {
+      // إظهار مؤشر التحميل العام
+      showGlobalLoader('جاري تحميل الفيديو...');
+      
+      const videoPlayer = document.getElementById('videoPlayer');
+      const videoSource = document.getElementById('videoSource');
+      
+      // تعيين مصدر الفيديو
+      const videoFile = videoFiles[currentDevice];
+      
+      // التحقق من وجود ملف الفيديو
+      checkFileExists(videoFile, function(exists) {
+        if (!exists) {
+          hideGlobalLoader();
+          alert(isEnglish ? 'Video file not found' : 'ملف الفيديو غير موجود');
+          return;
+        }
+        
+        document.getElementById('videoTitle').textContent = currentDevice;
+        videoSource.src = videoFile;
+        videoPlayer.load(); // تحميل الفيديو
+        
+        // تشغيل الفيديو بعد التحميل
+        videoPlayer.onloadeddata = function() {
+          hideGlobalLoader();
+          videoPlayer.play().catch(e => console.log("Play failed", e));
+        };
+        
+        // إعداد عناصر التحكم
+        setupVideoControls();
+        
+        document.getElementById('videoModal').style.display = 'block';
+      });
+    }
+    
+    // إعداد عناصر التحكم بالفيديو
+    function setupVideoControls() {
+      const videoPlayer = document.getElementById('videoPlayer');
+      const playBtn = document.getElementById('videoPlayBtn');
+      const muteBtn = document.getElementById('videoMuteBtn');
+      const fullscreenBtn = document.getElementById('videoFullscreenBtn');
+      const videoProgress = document.getElementById('videoProgress');
+      const videoProgressFill = document.getElementById('videoProgressFill');
+      const videoTime = document.getElementById('videoTime');
+      
+      // زر التشغيل/الإيقاف
+      playBtn.onclick = function() {
+        if (videoPlayer.paused) {
+          videoPlayer.play();
+          playBtn.innerHTML = '<i class="fas fa-pause"></i>';
+        } else {
+          videoPlayer.pause();
+          playBtn.innerHTML = '<i class="fas fa-play"></i>';
+        }
+      };
+      
+      // تحديث حالة زر التشغيل
+      videoPlayer.addEventListener('play', function() {
+        playBtn.innerHTML = '<i class="fas fa-pause"></i>';
+      });
+      
+      videoPlayer.addEventListener('pause', function() {
+        playBtn.innerHTML = '<i class="fas fa-play"></i>';
+      });
+      
+      // زر كتم الصوت
+      muteBtn.onclick = function() {
+        videoPlayer.muted = !videoPlayer.muted;
+        muteBtn.innerHTML = videoPlayer.muted ? 
+          '<i class="fas fa-volume-mute"></i>' : 
+          '<i class="fas fa-volume-up"></i>';
+      };
+      
+      // زر ملء الشاشة
+      fullscreenBtn.onclick = function() {
+        if (videoPlayer.requestFullscreen) {
+          videoPlayer.requestFullscreen();
+        } else if (videoPlayer.mozRequestFullScreen) {
+          videoPlayer.mozRequestFullScreen();
+        } else if (videoPlayer.webkitRequestFullscreen) {
+          videoPlayer.webkitRequestFullscreen();
+        } else if (videoPlayer.msRequestFullscreen) {
+          videoPlayer.msRequestFullscreen();
+        }
+      };
+      
+      // تحديث شريط التقدم
+      videoPlayer.addEventListener('timeupdate', function() {
+        const progress = (videoPlayer.currentTime / videoPlayer.duration) * 100;
+        videoProgressFill.style.width = `${progress}%`;
+        
+        // تحديث الوقت
+        const currentMinutes = Math.floor(videoPlayer.currentTime / 60);
+        const currentSeconds = Math.floor(videoPlayer.currentTime % 60);
+        const durationMinutes = Math.floor(videoPlayer.duration / 60);
+        const durationSeconds = Math.floor(videoPlayer.duration % 60);
+        
+        videoTime.textContent = 
+          `${currentMinutes}:${currentSeconds < 10 ? '0' : ''}${currentSeconds} / ${durationMinutes}:${durationSeconds < 10 ? '0' : ''}${durationSeconds}`;
+      });
+      
+      // النقر على شريط التقدم لتغيير الوقت
+      videoProgress.onclick = function(e) {
+        const rect = videoProgress.getBoundingClientRect();
+        const pos = (e.clientX - rect.left) / rect.width;
+        videoPlayer.currentTime = pos * videoPlayer.duration;
+      };
+    }
+    
+    // إغلاق شاشة الفيديو
+    function closeVideo() {
+      const videoPlayer = document.getElementById('videoPlayer');
+      videoPlayer.pause();
+      videoPlayer.currentTime = 0;
+      document.getElementById('videoModal').style.display = 'none';
+    }
+    
+    // التحقق من وجود ملف
+    function checkFileExists(url, callback) {
+      fetch(url, { method: 'HEAD' })
+        .then(response => {
+          callback(response.ok);
+        })
+        .catch(() => {
+          callback(false);
+        });
+    }
+    
+    // تكبير العضو في المشهد
+    function focusOnOrgan(organ) {
+      // حساب الصندوق المحيط بالعضو
+      const box = new THREE.Box3().setFromObject(organ);
+      const size = box.getSize(new THREE.Vector3()).length();
+      const center = box.getCenter(new THREE.Vector3());
+      
+      // تحريك الكاميرا للتركيز على العضو
+      const direction = new THREE.Vector3()
+        .subVectors(camera.position, center)
+        .normalize()
+        .multiplyScalar(size * 1.5);
+      
+      const newPosition = new THREE.Vector3().addVectors(center, direction);
+      
+      // تحريك الكاميرا بسلاسة
+      camera.position.copy(newPosition);
+      controls.target.copy(center);
+      controls.update();
+    }
+    
+    // إظهار مؤشر التحميل العام
+    function showGlobalLoader(text) {
+      document.getElementById('globalLoadingText').textContent = text;
+      document.getElementById('globalProgressFill').style.width = '0%';
+      document.getElementById('globalLoader').style.display = 'flex';
+    }
+    
+    // إخفاء مؤشر التحميل العام
+    function hideGlobalLoader() {
+      document.getElementById('globalLoader').style.display = 'none';
+    }
+    
+    // بدء التحميل عند فتح الصفحة
+    window.addEventListener('DOMContentLoaded', () => {
+      // إظهار مؤشر التحميل العام لفترة قصيرة
+      showGlobalLoader('جاري تهيئة المحاكي...');
+      setTimeout(hideGlobalLoader, 1500);
+    });
+  </script>
+<div class="media-loader" id="mediaLoader">
+    <i class="fas fa-spinner fa-spin"></i>
+  </div>
+
+<script>
+function setupTooltips() {
+  const tooltip = document.createElement('div');
+  tooltip.id = 'custom-tooltip';
+  document.body.appendChild(tooltip);
+
+  const tooltipTexts = {
+    'rotateLeft': { ar: 'تدوير النموذج لليسار', en: 'Rotate model left' },
+    'zoomIn': { ar: 'تكبير النموذج', en: 'Zoom in' },
+    'zoomOut': { ar: 'تصغير النموذج', en: 'Zoom out' },
+    'resetView': { ar: 'إعادة تعيين العرض', en: 'Reset view' },
+    'info-btn': { ar: 'عرض معلومات الجهاز', en: 'Show device information' },
+    'simulator-back': { ar: 'إغلاق المحاكي', en: 'Close simulator' },
+    'explodeBtn': { ar: 'تفكيك الجهاز إلى مكوناته', en: 'Explode device into components' },
+    'lang-btn': { ar: 'تبديل اللغة', en: 'Toggle language' },
+    'nightModeBtn': { ar: 'تبديل الوضع الليلي', en: 'Toggle night mode' },
+    'telegramBtn': { ar: 'مشاركة عبر تيليجرام', en: 'Share via Telegram' },
+    'soundBtn': { ar: 'تشغيل/كتم الأصوات', en: 'Toggle sound on/off' },
+    'quizBtn': { ar: 'بدء اختبار تفاعلي', en: 'Start interactive quiz' },
+    'arBtn': { ar: 'تجربة الواقع المعزز', en: 'Augmented reality experience' },
+    'videoBtn': { ar: 'عرض فيديو توضيحي', en: 'Show explanatory video' },
+    'animationBtn': { ar: 'تشغيل الرسوم المتحركة', en: 'Play animation' },
+    'playAnimation': { ar: 'تشغيل الرسوم المتحركة', en: 'Play animation' },
+    'pauseAnimation': { ar: 'إيقاف الرسوم المتحركة مؤقتاً', en: 'Pause animation' },
+    'stopAnimation': { ar: 'إيقاف الرسوم المتحركة', en: 'Stop animation' }
+  };
+
+  const buttons = document.querySelectorAll(
+    '.control-btn, .info-btn, .simulator-back, .exploded-view, .lang-btn, .night-mode-btn, .telegram-btn, .sound-btn, .quiz-btn, .ar-btn, .video-btn, .animation-btn, #playAnimation, #pauseAnimation, #stopAnimation'
+  );
+
+  buttons.forEach(button => {
+    const buttonId = button.id || button.className.replace(' ', '-');
+    button.addEventListener('mouseenter', showTooltip);
+    button.addEventListener('mouseleave', hideTooltip);
+
+    let pressTimer;
+    button.addEventListener('touchstart', (e) => {
+      pressTimer = setTimeout(() => {
+        showTooltip(e);
+      }, 500);
+    });
+
+    button.addEventListener('touchend', () => {
+      clearTimeout(pressTimer);
+      hideTooltip();
+    });
+
+    button.addEventListener('touchmove', () => {
+      clearTimeout(pressTimer);
+      hideTooltip();
+    });
+
+    function showTooltip(e) {
+      const text = isEnglish ? tooltipTexts[buttonId]?.en : tooltipTexts[buttonId]?.ar;
+      if (!text) return;
+      tooltip.textContent = text;
+      tooltip.style.display = 'block';
+      const rect = button.getBoundingClientRect();
+      tooltip.style.left = `${rect.left + rect.width/2}px`;
+      tooltip.style.top = `${rect.top - 40}px`;
+    }
+
+    function hideTooltip() {
+      tooltip.style.display = 'none';
+    }
+  });
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  setupTooltips();
+});
+</script>
+
+
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+  const eagleScream = document.getElementById('eagleScream');
+  eagleScream.play().catch(() => {
+    console.log("Autoplay blocked, will play on first click");
+    document.addEventListener('click', () => {
+      eagleScream.play();
+    }, { once: true });
+  });
+});
+</script>
+
+</body>
+</html>
